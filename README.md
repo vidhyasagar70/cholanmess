@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nellai Kari Virundhu
 
-## Getting Started
+Restaurant website and ERP demo built with Next.js.
 
-First, run the development server:
+## Run locally
+
+Use Node.js 20.9 or newer, then run:
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) for the customer-facing site. The ERP demo is available at [http://localhost:3000/erp/login](http://localhost:3000/erp/login).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To verify a production build locally:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+## Deploy to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+Before deploying from Git, commit and push the application files; Vercel can only deploy files available in the connected repository. Import this repository into Vercel. If importing a parent repository that contains this app in a subdirectory, set **Root Directory** to `my-app`; otherwise use the directory containing this `package.json`.
+1. Select **Next.js** as the framework preset.
+2. Use the default install and build commands (`npm install` and `npm run build`, or `npm ci` and `npm run build`). No environment variables are required for the current demo.
+3. Deploy and check the customer home page, `/erp/login`, and `/customer/signin`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Vercel's Next.js integration handles routing and production hosting; no `vercel.json` or static-export setting is needed.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Demo data and limitations
 
-## Deploy on Vercel
+This is a browser-only demo: application data, accounts, and sign-in state are stored in that browser's local storage. Changes do not sync between different visitors or devices, and clearing browser storage resets the local demo state. Demo credentials are provided by the sign-in screens.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Do not use this demo for real customer data, real authentication, payments, or restaurant operations. A production multi-user deployment needs server-side authentication and a shared persistent database.
