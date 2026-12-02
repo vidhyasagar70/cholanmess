@@ -66,8 +66,8 @@ export function CustomerShell({
     <div className="min-h-screen flex flex-col bg-[#F6EBD5] text-[#3D2118]">
       {/* Customer Top Navigation */}
       <header className="sticky top-0 z-40 bg-[#780B0B] text-white border-b-2 border-[#E5B928] shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-3 min-w-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 sm:flex sm:justify-between sm:gap-3">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden border-2 border-[#E5B928] shrink-0 bg-[#580707]">
               <img
                 src="/images/logo.jpg"
@@ -85,7 +85,10 @@ export function CustomerShell({
             </div>
           </Link>
 
-          <nav className="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+          <nav
+            aria-label="Customer navigation"
+            className="col-span-2 row-start-2 flex w-full items-center gap-1 overflow-x-auto sm:order-2 sm:col-span-1 sm:row-auto sm:w-auto sm:gap-2"
+          >
             {navItems.map((item) => {
               const Icon = item.icon;
               const active =
@@ -96,8 +99,9 @@ export function CustomerShell({
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors",
+                    "inline-flex flex-1 items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold whitespace-nowrap transition-colors sm:flex-none sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs",
                     active
                       ? "bg-[#E5B928] text-[#3D2118] font-bold"
                       : "text-[#F6EBD5] hover:bg-[#580707]"
@@ -110,11 +114,12 @@ export function CustomerShell({
             })}
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="col-start-2 row-start-1 flex items-center justify-end gap-1.5 shrink-0 sm:order-3 sm:col-auto sm:row-auto sm:gap-2">
             {isCustomerAuthenticated && customer ? (
               <>
                 <Link
                   href="/customer/menu"
+                  aria-label={`Shopping cart, ${cartCount} items`}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#580707] text-[#E5B928] text-xs font-bold"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
@@ -126,10 +131,11 @@ export function CustomerShell({
                 <button
                   type="button"
                   onClick={handleSignOut}
+                  aria-label="Sign out"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign Out</span>
+                  <span className="hidden sm:inline">Sign Out</span>
                 </button>
               </>
             ) : (
@@ -143,10 +149,11 @@ export function CustomerShell({
                 </Link>
                 <Link
                   href="/customer/signup"
+                  aria-label="Create account"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E5B928] hover:bg-[#d4a91f] text-[#3D2118] text-xs font-bold"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
-                  <span>Create Account</span>
+                  <span className="hidden sm:inline">Create Account</span>
                 </Link>
               </>
             )}
