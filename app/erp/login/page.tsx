@@ -101,7 +101,7 @@ export default function LoginPage() {
           <div className="px-6 sm:px-8 pb-8 -mt-10 relative z-10 flex-1 flex flex-col justify-between space-y-6">
             <div>
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-[#E5B928] shadow-xl bg-[#580707] shrink-0">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/20 shadow-2xl bg-[#580707] shrink-0">
                   <img
                     src="/images/logo.jpg"
                     alt="Nellai Kari Virundhu Emblem"

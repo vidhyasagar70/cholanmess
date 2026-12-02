@@ -4,18 +4,22 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } fr
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
+  ChefHat,
   ChevronUp,
   CornerDownLeft,
   CreditCard,
   Delete,
   Hash,
   Keyboard,
+  Minus,
+  PauseCircle,
   PlayCircle,
   Plus,
   Search,
   ShoppingBag,
   Smartphone,
   Split,
+  UtensilsCrossed,
   Wallet,
   X,
 } from "lucide-react";
@@ -76,6 +80,7 @@ function PosInner() {
   const createOrUpdateOrder = useErpStore((s) => s.createOrUpdateOrder);
   const completeOrderPayment = useErpStore((s) => s.completeOrderPayment);
   const cancelOrder = useErpStore((s) => s.cancelOrder);
+  const reorderCategories = useErpStore((s) => s.reorderCategories);
 
   const cur = settings.currencySymbol || "₹";
 
@@ -128,9 +133,15 @@ function PosInner() {
   const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
   const [deleteItemConfirm, setDeleteItemConfirm] = useState<OrderItem | null>(null);
 
-  const focusCodeInput = useCallback(() => {
+  const focusCodeInput = useCallback((force = false) => {
     setTimeout(() => {
-      codeInputRef.current?.focus();
+      if (typeof window === "undefined") return;
+      const isDesktopFinePointer =
+        window.innerWidth >= 1024 &&
+        window.matchMedia("(pointer: fine)").matches;
+      if (force || isDesktopFinePointer) {
+        codeInputRef.current?.focus();
+      }
     }, 10);
   }, []);
 
@@ -304,7 +315,7 @@ function PosInner() {
     [focusCodeInput]
   );
 
-  // Live preview of typed item code or qty*code expression (e.g. 3*301)
+  // Live preview of typed item code or qty*code expression (e.g. 3*301) or category series code (e.g. 300 -> தோசை)
   const parsedEntry = useMemo(
     () => parseCodeExpression(itemCodeInput),
     [itemCodeInput]
@@ -318,6 +329,20 @@ function PosInner() {
     );
   }, [parsedEntry, menuItems]);
 
+  const matchedPreviewCategory = useMemo(() => {
+    if (matchedPreviewItem || itemCodeInput.includes("*")) return null;
+    const trimmed = itemCodeInput.trim();
+    if (!trimmed) return null;
+    const codeNum = Number(trimmed);
+    if (!Number.isInteger(codeNum)) return null;
+    if (codeNum === 0) {
+      return { id: "all", nameTamil: "அனைத்தும்", nameEnglish: "All Items", numberSeriesStart: 0 };
+    }
+    return (
+      sortedCategories.find((c) => c.numberSeriesStart === codeNum) || null
+    );
+  }, [matchedPreviewItem, itemCodeInput, sortedCategories]);
+
   const handleSubmitItemCode = useCallback(() => {
     const trimmed = itemCodeInput.trim();
     if (!trimmed) {
@@ -330,6 +355,35 @@ function PosInner() {
       code !== null
         ? menuItems.find((m) => m.enabled && m.itemNumber === code)
         : undefined;
+
+    if (!found && !trimmed.includes("*")) {
+      const codeNum = Number(trimmed);
+      if (Number.isInteger(codeNum)) {
+        if (codeNum === 0) {
+          setNumericError(null);
+          setSearchQuery("");
+          setSelectedCatId("all");
+          toast.success("Opened: 0 • அனைத்தும் (All Items)");
+          setItemCodeInput("");
+          focusCodeInput();
+          return;
+        }
+        const matchedCat = sortedCategories.find(
+          (c) => c.numberSeriesStart === codeNum
+        );
+        if (matchedCat) {
+          setNumericError(null);
+          setSearchQuery("");
+          setSelectedCatId(matchedCat.id);
+          toast.success(
+            `Opened: ${matchedCat.numberSeriesStart} • ${matchedCat.nameTamil}`
+          );
+          setItemCodeInput("");
+          focusCodeInput();
+          return;
+        }
+      }
+    }
 
     if (!found) {
       setNumericError("இந்த உணவு எண் கிடைக்கவில்லை • Item number not found.");
@@ -351,7 +405,7 @@ function PosInner() {
     addItemToCart(found, qty);
     setItemCodeInput("");
     focusCodeInput();
-  }, [itemCodeInput, menuItems, addItemToCart, focusCodeInput]);
+  }, [itemCodeInput, menuItems, sortedCategories, addItemToCart, focusCodeInput]);
 
   const handleSaveOrKitchen = useCallback(
     (hold = false) => {
@@ -439,7 +493,7 @@ function PosInner() {
       // Function-key shortcuts work everywhere (except inside modals)
       if (e.key === "F2") {
         e.preventDefault();
-        focusCodeInput();
+        focusCodeInput(true);
         return;
       }
       if (e.key === "F4") {
@@ -584,6 +638,17 @@ function PosInner() {
     );
   };
 
+  const updateMenuItemQty = (menuItemId: string, delta: number) => {
+    setCartItems((prev) =>
+      prev
+        .map((i) =>
+          i.menuItemId === menuItemId ? { ...i, quantity: i.quantity + delta } : i
+        )
+        .filter((i) => i.quantity > 0)
+    );
+    focusCodeInput();
+  };
+
   const removeItem = (itemId: string) => {
     setCartItems((prev) => prev.filter((i) => i.id !== itemId));
   };
@@ -674,7 +739,64 @@ function PosInner() {
     : `#NKV-${nextBillSeq}`;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-3.5 lg:h-[calc(100vh-92px)] pb-16 lg:pb-0">
+    <div className="flex flex-col lg:flex-row gap-3 lg:gap-3.5 lg:h-[calc(100vh-92px)] pb-24 lg:pb-0">
+      {/* MOBILE / TABLET QUICK ORDER TYPE & TABLE STRIP */}
+      <div className="lg:hidden rounded-2xl bg-[#FFF9EF] border border-[#E5D5BA] p-2.5 shadow-xs space-y-2 shrink-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="grid grid-cols-3 gap-1.5 flex-1">
+            {(
+              [
+                { id: "dine-in", label: "Dine-in" },
+                { id: "takeaway", label: "Takeaway" },
+                { id: "parcel", label: "Parcel" },
+              ] as const
+            ).map((ot) => (
+              <button
+                key={ot.id}
+                type="button"
+                onClick={() => setOrderType(ot.id)}
+                className={cn(
+                  "py-1.5 px-2 rounded-xl text-xs font-bold border transition-all cursor-pointer",
+                  orderType === ot.id
+                    ? "bg-[#780B0B] text-white border-[#780B0B] shadow-xs"
+                    : "bg-white text-[#3D2118] border-[#DECBAE]"
+                )}
+              >
+                {ot.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setHeldModalOpen(true)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-[#DECBAE] text-[11px] font-bold text-[#780B0B] shrink-0 cursor-pointer"
+          >
+            <PauseCircle className="w-3.5 h-3.5 text-[#D58A20]" />
+            <span>Held ({heldOrders.length})</span>
+          </button>
+        </div>
+
+        {orderType === "dine-in" && (
+          <div className="flex items-center gap-2">
+            <UtensilsCrossed className="w-3.5 h-3.5 text-[#780B0B] shrink-0" />
+            <select
+              value={tableId}
+              onChange={(e) => setTableId(e.target.value)}
+              aria-label="Select Dining Table"
+              className="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-[#DECBAE] text-xs font-semibold text-[#3D2118] focus:outline-none focus:border-[#780B0B]"
+            >
+              <option value="">-- Select Dining Table --</option>
+              {tables.map((tbl) => (
+                <option key={tbl.id} value={tbl.id}>
+                  {tbl.tableNumber} • {tbl.name} ({tbl.capacity} seats) [{tbl.status}]
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+
       {/* LEFT PANEL: Vertical Tamil Parent Categories */}
       <PosCategorySidebar
         categories={sortedCategories}
@@ -684,6 +806,14 @@ function PosInner() {
           setSelectedCatId(catId);
           setSearchQuery("");
           focusCodeInput();
+        }}
+        onReorderCategories={(orderedIds) => {
+          const res = reorderCategories(orderedIds);
+          if (res.ok) {
+            toast.success("Category position saved");
+          } else {
+            toast.error(res.error || "Unable to reorder categories");
+          }
         }}
       />
 
@@ -701,11 +831,20 @@ function PosInner() {
               <input
                 ref={codeInputRef}
                 type="text"
+                inputMode="decimal"
+                enterKeyHint="go"
                 value={itemCodeInput}
                 onChange={(e) => {
                   const cleaned = e.target.value.replace(/[^0-9*xX×]/g, "");
                   setNumericError(null);
                   setItemCodeInput(cleaned);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleSubmitItemCode();
+                  }
                 }}
                 placeholder="301 or 3*301"
                 className="w-full text-sm sm:text-base font-extrabold tracking-wider text-[#3D2118] placeholder:text-[#B9A696] focus:outline-none bg-transparent min-w-0"
@@ -714,10 +853,11 @@ function PosInner() {
               <button
                 type="button"
                 onClick={handleSubmitItemCode}
-                className="px-2.5 py-1.5 rounded-lg bg-[#780B0B] hover:bg-[#580707] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                title="Add item (Enter)"
+                aria-label="Add item by code"
+                className="px-2.5 py-1.5 rounded-lg bg-[#780B0B] hover:bg-[#580707] text-white flex items-center justify-center shrink-0 cursor-pointer"
               >
-                <CornerDownLeft className="w-3.5 h-3.5 text-[#E5B928]" />
-                ADD
+                <CornerDownLeft className="w-4 h-4 text-[#E5B928]" />
               </button>
               <button
                 type="button"
@@ -799,7 +939,11 @@ function PosInner() {
               <span>{numericError}</span>
             </div>
           ) : matchedPreviewItem ? (
-            <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#24834A]/10 border border-[#24834A]/30 text-xs">
+            <button
+              type="button"
+              onClick={handleSubmitItemCode}
+              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#24834A]/10 hover:bg-[#24834A]/15 border border-[#24834A]/30 text-xs text-left cursor-pointer"
+            >
               <div className="flex items-center gap-2 min-w-0">
                 <VegIndicator type={matchedPreviewItem.vegType} />
                 <span className="font-extrabold text-[#780B0B]">
@@ -815,16 +959,41 @@ function PosInner() {
                 )}
               </div>
               <span className="font-bold text-[#24834A] shrink-0">
-                Press ENTER → {formatCurrency(matchedPreviewItem.price * parsedEntry.qty, cur)}
+                Tap / ENTER → {formatCurrency(matchedPreviewItem.price * parsedEntry.qty, cur)}
               </span>
-            </div>
+            </button>
+          ) : matchedPreviewCategory ? (
+            <button
+              type="button"
+              onClick={handleSubmitItemCode}
+              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#E5B928]/20 hover:bg-[#E5B928]/30 border border-[#E5B928]/50 text-xs text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="px-1.5 py-0.5 rounded bg-[#780B0B] text-[#FFF9EF] text-[10px] font-extrabold">
+                  {matchedPreviewCategory.numberSeriesStart}
+                </span>
+                <span className="font-bold text-[#3D2118] font-tamil truncate">
+                  {matchedPreviewCategory.nameTamil}
+                </span>
+                <span className="text-[11px] text-[#8A7468] truncate hidden sm:inline">
+                  ({matchedPreviewCategory.nameEnglish})
+                </span>
+              </div>
+              <span className="font-bold text-[#780B0B] shrink-0">
+                Tap / ENTER → Open
+              </span>
+            </button>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#8A7468] px-1">
-              <span>
-                Shortcuts: <strong>0–9</strong> Code • <strong>3*301</strong> Qty×Code •{" "}
-                <strong>Enter</strong> Add • <strong>F2</strong> Code •{" "}
-                <strong>F4</strong> Search • <strong>F8</strong> Pay •{" "}
+              <span className="hidden sm:inline">
+                Shortcuts: <strong>0–9</strong> Code • <strong>300</strong> Category •{" "}
+                <strong>3*301</strong> Qty×Code • <strong>Enter</strong> Add/Open •{" "}
+                <strong>F2</strong> Code • <strong>F4</strong> Search • <strong>F8</strong> Pay •{" "}
                 <strong>F9</strong> Hold • <strong>Del</strong> Remove
+              </span>
+              <span className="sm:hidden">
+                Tip: Tap <strong>#</strong> keypad • <strong>300</strong> Category •{" "}
+                <strong>3*301</strong> Qty×Dish
               </span>
               {searchQuery && (
                 <span className="font-semibold text-[#780B0B]">
@@ -836,7 +1005,7 @@ function PosInner() {
 
           {/* Optional Compact On-Screen Touch NumPad */}
           {showNumPadDrawer && (
-            <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5 pt-1 border-t border-[#EFE3CE]">
+            <div className="grid grid-cols-6 sm:grid-cols-14 gap-1.5 pt-1.5 border-t border-[#EFE3CE]">
               {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "*"].map((key) => (
                 <button
                   key={key}
@@ -846,9 +1015,8 @@ function PosInner() {
                     setItemCodeInput((prev) =>
                       prev.length < 10 ? prev + key : prev
                     );
-                    focusCodeInput();
                   }}
-                  className="py-2 rounded-lg bg-white hover:bg-[#F6EBD5] border border-[#DECBAE] text-sm font-extrabold text-[#3D2118] cursor-pointer"
+                  className="py-2.5 sm:py-2 rounded-lg bg-white hover:bg-[#F6EBD5] active:scale-95 border border-[#DECBAE] text-sm font-extrabold text-[#3D2118] cursor-pointer"
                 >
                   {key === "*" ? "×" : key}
                 </button>
@@ -856,13 +1024,32 @@ function PosInner() {
               <button
                 type="button"
                 onClick={() => {
-                  setItemCodeInput((prev) => prev.slice(0, -1));
-                  focusCodeInput();
+                  setNumericError(null);
+                  setItemCodeInput("");
                 }}
-                className="py-2 rounded-lg bg-[#F6EBD5] hover:bg-[#E5D5BA] text-[#3D2118] flex items-center justify-center cursor-pointer"
+                className="py-2.5 sm:py-2 rounded-lg bg-white hover:bg-[#EFE3CE] border border-[#DECBAE] text-xs font-extrabold text-[#D43B36] cursor-pointer"
+                title="Clear Code"
+              >
+                C
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setItemCodeInput((prev) => prev.slice(0, -1));
+                }}
+                className="py-2.5 sm:py-2 rounded-lg bg-[#F6EBD5] hover:bg-[#E5D5BA] text-[#3D2118] flex items-center justify-center cursor-pointer col-span-2 sm:col-span-1"
                 title="Backspace"
               >
                 <Delete className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmitItemCode}
+                className="py-2.5 sm:py-2 rounded-lg bg-[#780B0B] hover:bg-[#580707] text-[#E5B928] text-xs font-extrabold flex items-center justify-center gap-1 cursor-pointer col-span-4 sm:col-span-1"
+                title="Submit Code"
+              >
+                <CornerDownLeft className="w-3.5 h-3.5" />
+                <span>GO</span>
               </button>
             </div>
           )}
@@ -904,7 +1091,7 @@ function PosInner() {
         )}
 
         {/* SCROLLABLE FOOD ITEM CARDS GRID */}
-        <div className="flex-1 overflow-y-auto pr-1">
+        <div className="flex-1 lg:overflow-y-auto lg:pr-1">
           {filteredItems.length === 0 ? (
             <div className="rounded-2xl bg-[#FFF9EF] border border-dashed border-[#DECBAE] p-10 text-center">
               <p className="text-sm font-bold text-[#3D2118]">No matching menu items</p>
@@ -913,7 +1100,7 @@ function PosInner() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 pb-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3 pb-4 lg:pb-2">
               {filteredItems.map((item) => {
                 const inCartQty =
                   cartItems.find((ci) => ci.menuItemId === item.id)?.quantity || 0;
@@ -932,7 +1119,7 @@ function PosInner() {
                       }
                     }}
                     className={cn(
-                      "group rounded-2xl bg-[#FFF9EF] border p-3.5 flex flex-col justify-between gap-2.5 transition-all select-none shadow-xs",
+                      "group rounded-2xl bg-[#FFF9EF] border p-2.5 sm:p-3.5 flex flex-col justify-between gap-2 sm:gap-2.5 transition-all select-none shadow-xs",
                       item.available
                         ? "border-[#E5D5BA] hover:border-[#780B0B] hover:shadow-md cursor-pointer active:scale-[0.98]"
                         : "border-[#E5D5BA]/60 opacity-60 cursor-not-allowed bg-gray-50",
@@ -986,15 +1173,53 @@ function PosInner() {
                       </p>
                     </div>
 
-                    {/* Price + ADD CTA */}
+                      {/* Price + Icon-only +/- Stepper */}
                     <div className="flex items-center justify-between pt-2 border-t border-[#EFE3CE]">
-                      <span className="text-base sm:text-lg font-extrabold text-[#780B0B]">
+                      <span className="text-sm sm:text-lg font-extrabold text-[#780B0B]">
                         {formatCurrency(item.price, cur)}
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#780B0B] group-hover:bg-[#580707] text-white text-[11px] font-bold">
-                        <Plus className="w-3 h-3 text-[#E5B928]" />
-                        ADD
-                      </span>
+                      {!item.available ? (
+                        <span className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-gray-200 text-gray-400 flex items-center justify-center">
+                          <Plus className="w-4 h-4" />
+                        </span>
+                      ) : inCartQty > 0 ? (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="flex items-center gap-1 bg-[#F6EBD5] border border-[#780B0B]/30 rounded-xl p-0.5"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => updateMenuItemQty(item.id, -1)}
+                            aria-label={`Decrease ${item.nameEnglish}`}
+                            className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-white hover:bg-[#EFE3CE] text-[#780B0B] flex items-center justify-center cursor-pointer"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="w-5 text-center text-xs font-extrabold text-[#3D2118]">
+                            {inCartQty}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => addItemToCart(item, 1)}
+                            aria-label={`Increase ${item.nameEnglish}`}
+                            className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-[#780B0B] hover:bg-[#580707] text-white flex items-center justify-center cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5 text-[#E5B928]" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            addItemToCart(item, 1);
+                          }}
+                          aria-label={`Add ${item.nameEnglish}`}
+                          className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-[#780B0B] group-hover:bg-[#580707] text-white flex items-center justify-center shadow-xs cursor-pointer"
+                        >
+                          <Plus className="w-4 h-4 text-[#E5B928]" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -1044,49 +1269,74 @@ function PosInner() {
       </div>
 
       {/* MOBILE / TABLET EXPANDABLE BILL BAR & DRAWER */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#780B0B] text-white px-4 py-3 shadow-2xl border-t-2 border-[#E5B928] flex items-center justify-between gap-3 no-print">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#780B0B] text-white px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-2xl border-t-2 border-[#E5B928] flex items-center justify-between gap-2 no-print">
         <button
           type="button"
           onClick={() => setMobileBillOpen(true)}
-          className="flex items-center gap-2.5 text-left cursor-pointer"
+          className="flex items-center gap-2 text-left min-w-0 flex-1 cursor-pointer"
         >
-          <div className="p-2 rounded-xl bg-[#E5B928] text-[#3D2118]">
+          <div className="relative p-2 rounded-xl bg-[#E5B928] text-[#3D2118] shrink-0">
             <ShoppingBag className="w-4 h-4" />
+            {cartItems.length > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-[#780B0B] text-[10px] font-black flex items-center justify-center shadow-xs">
+                {cartItems.reduce((s, i) => s + i.quantity, 0)}
+              </span>
+            )}
           </div>
-          <div>
-            <p className="text-xs font-bold">
-              {cartItems.reduce((s, i) => s + i.quantity, 0)} Items •{" "}
-              {formatCurrency(totals.grandTotal, cur)}
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold truncate">
+              {formatCurrency(totals.grandTotal, cur)} • Bill
             </p>
-            <p className="text-[11px] text-[#F6EBD5]/80 flex items-center gap-1">
-              View Bill ({billNumberLabel}) <ChevronUp className="w-3 h-3" />
+            <p className="text-[10px] text-[#F6EBD5]/85 flex items-center gap-0.5 truncate">
+              <span>{billNumberLabel}</span>
+              <ChevronUp className="w-3 h-3 shrink-0" />
             </p>
           </div>
         </button>
 
-        <button
-          type="button"
-          onClick={openPaymentFlow}
-          className="px-4 py-2 rounded-xl bg-[#E5B928] text-[#3D2118] text-xs font-extrabold cursor-pointer"
-        >
-          Pay {formatCurrency(totals.grandTotal, cur)}
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleSaveOrKitchen(false)}
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#E5B928] text-[#3D2118] text-xs font-extrabold cursor-pointer"
+            title="Send to Kitchen / Save KOT"
+          >
+            <ChefHat className="w-3.5 h-3.5" />
+            <span>KOT</span>
+          </button>
+          <button
+            type="button"
+            onClick={openPaymentFlow}
+            className="px-3.5 py-2 rounded-xl bg-[#24834A] text-white text-xs font-extrabold shadow-xs cursor-pointer"
+          >
+            Pay {formatCurrency(totals.grandTotal, cur)}
+          </button>
+        </div>
       </div>
 
       {mobileBillOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-black/50 flex flex-col justify-end no-print">
-          <div className="bg-[#FFF9EF] rounded-t-3xl max-h-[88vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-2.5 bg-[#580707] text-white">
-              <span className="text-xs font-bold">Current Bill Drawer</span>
+        <div
+          className="lg:hidden fixed inset-0 z-50 bg-black/55 flex flex-col justify-end no-print"
+          onClick={() => setMobileBillOpen(false)}
+        >
+          <div
+            className="bg-[#FFF9EF] rounded-t-3xl h-[92dvh] max-h-[92dvh] flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 py-2.5 bg-[#580707] text-white shrink-0">
+              <span className="text-xs font-bold">
+                Current Bill • {billNumberLabel}
+              </span>
               <button
                 type="button"
                 onClick={() => setMobileBillOpen(false)}
-                className="p-1 rounded-lg hover:bg-white/10"
+                className="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer"
+                aria-label="Close Bill Drawer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-2">
+            <div className="flex-1 min-h-0 overflow-hidden p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
               <PosBillPanel
                 settings={settings}
                 billNumberLabel={billNumberLabel}

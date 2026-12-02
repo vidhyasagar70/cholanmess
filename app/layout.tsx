@@ -21,6 +21,10 @@ export const metadata: Metadata = {
   title: "Nellai Kari Virundhu | நெல்லை கறிவிருந்து ERP",
   description:
     "Modern Restaurant Billing & Hotel Management ERP for Nellai Kari Virundhu (நெல்லை கறிவிருந்து), Vadipatti, Madurai.",
+  icons: {
+    icon: "/images/logo.jpg",
+    apple: "/images/logo.jpg",
+  },
 };
 
 export default function RootLayout({

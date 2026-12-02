@@ -59,8 +59,8 @@ export default function CustomerSignInPage() {
     <CustomerShell>
       <div className="max-w-md mx-auto my-10 px-4">
         <div className="rounded-3xl bg-[#FFF9EF] border border-[#E5D5BA] shadow-xl p-6 sm:p-8 space-y-6">
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-[#E5B928] mx-auto shadow">
+          <div className="text-center space-y-2.5">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/15 mx-auto shadow-lg bg-[#580707]">
               <img
                 src="/images/logo.jpg"
                 alt="Nellai Kari Virundhu"

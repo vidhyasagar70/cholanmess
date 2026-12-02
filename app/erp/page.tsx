@@ -20,7 +20,7 @@ export default function ErpRootPage() {
 
   return (
     <div className="min-h-screen bg-[#F6EBD5] flex flex-col items-center justify-center p-6">
-      <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#E5B928] shadow-lg mb-4">
+      <div className="w-24 h-24 rounded-3xl overflow-hidden border-2 border-[#E5B928] shadow-xl mb-4 bg-[#580707]">
         <img
           src="/images/logo.jpg"
           alt="Nellai Kari Virundhu"

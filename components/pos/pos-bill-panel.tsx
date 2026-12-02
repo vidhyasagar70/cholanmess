@@ -100,7 +100,7 @@ export function PosBillPanel({
   const totalQty = cartItems.reduce((s, i) => s + i.quantity, 0);
 
   return (
-    <div className="rounded-2xl bg-[#FFF9EF] border border-[#E5D5BA] shadow-md overflow-hidden flex flex-col h-full">
+    <div className="rounded-2xl bg-[#FFF9EF] border border-[#E5D5BA] shadow-md overflow-hidden flex flex-col h-full min-h-0">
       {/* Bill Header */}
       <div className="bg-[#780B0B] text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -204,7 +204,7 @@ export function PosBillPanel({
       </div>
 
       {/* Scrollable Bill Items List */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2 min-h-[180px]">
+      <div className="flex-1 overflow-y-auto p-3 space-y-2 min-h-[120px]">
         {cartItems.length === 0 ? (
           <div className="h-full min-h-[150px] flex flex-col items-center justify-center text-center rounded-xl border border-dashed border-[#D8C5A8] bg-white/60 p-4">
             <p className="text-xs font-bold text-[#8A7468]">
@@ -282,9 +282,10 @@ export function PosBillPanel({
                     <button
                       type="button"
                       onClick={() => onUpdateQty(ci.id, -1)}
-                      className="w-6 h-6 rounded-md bg-[#F6EBD5] hover:bg-[#E5D5BA] text-[#3D2118] flex items-center justify-center cursor-pointer"
+                      aria-label={`Decrease ${ci.nameEnglish}`}
+                      className="w-7 h-7 sm:w-6 sm:h-6 rounded-md bg-[#F6EBD5] hover:bg-[#E5D5BA] text-[#3D2118] flex items-center justify-center cursor-pointer"
                     >
-                      <Minus className="w-3 h-3" />
+                      <Minus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                     </button>
                     <span className="w-6 text-center text-xs font-extrabold">
                       {ci.quantity}
@@ -292,9 +293,10 @@ export function PosBillPanel({
                     <button
                       type="button"
                       onClick={() => onUpdateQty(ci.id, 1)}
-                      className="w-6 h-6 rounded-md bg-[#780B0B] hover:bg-[#580707] text-white flex items-center justify-center cursor-pointer"
+                      aria-label={`Increase ${ci.nameEnglish}`}
+                      className="w-7 h-7 sm:w-6 sm:h-6 rounded-md bg-[#780B0B] hover:bg-[#580707] text-white flex items-center justify-center cursor-pointer"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                     </button>
                   </div>
                 </div>

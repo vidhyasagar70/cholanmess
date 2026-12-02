@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Clock,
   Drumstick,
+  ExternalLink,
   Flame,
   Lock,
   LogIn,
@@ -15,7 +16,12 @@ import {
   UserPlus,
   UtensilsCrossed,
 } from "lucide-react";
-import { CustomerShell } from "@/components/customer/customer-shell";
+import {
+  CustomerShell,
+  GOOGLE_MAPS_URL,
+  INSTAGRAM_URL,
+  InstagramIcon,
+} from "@/components/customer/customer-shell";
 import { useCustomerAuth } from "@/hooks/use-customer-auth";
 import { useErpStore } from "@/lib/storage/use-erp-store";
 import { VegIndicator } from "@/components/ui/status-badge";
@@ -47,21 +53,34 @@ export default function CustomerHomePage() {
   return (
     <CustomerShell>
       {/* HERO SECTION */}
-      <section className="relative bg-[#580707] text-white overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-5 relative z-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5B928]/20 border border-[#E5B928]/50 text-[#E5B928] text-xs font-bold">
-              <Flame className="w-3.5 h-3.5" />
-              High-Class Non-Vegetarian Restaurant • Vadipatti, Madurai
+      <section className="relative bg-gradient-to-br from-[#3D0404] via-[#580707] to-[#780B0B] text-white overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#E5B928]/15 blur-3xl"
+        />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-9 sm:py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4 sm:space-y-5 relative z-10">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5B928]/20 border border-[#E5B928]/55 text-[#E5B928] text-[11px] sm:text-xs font-bold shadow-xs">
+              <Flame className="w-3.5 h-3.5 shrink-0" />
+              <span>High-Class Non-Vegetarian Restaurant • Vadipatti, Madurai</span>
             </div>
 
-            <div>
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
-                {settings.hotelName}
-              </h1>
-              <p className="text-2xl sm:text-3xl font-bold text-[#E5B928] font-tamil mt-2">
-                {settings.brandNameTamil}
-              </p>
+            <div className="flex items-center gap-3.5 sm:gap-5">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/20 shadow-2xl bg-[#580707] shrink-0">
+                <img
+                  src="/images/logo.jpg"
+                  alt="Nellai Kari Virundhu Emblem"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-2xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                  {settings.hotelName}
+                </h1>
+                <p className="text-xl sm:text-3xl font-bold text-[#E5B928] font-tamil mt-1">
+                  {settings.brandNameTamil}
+                </p>
+              </div>
             </div>
 
             <p className="text-sm sm:text-base text-[#F6EBD5]/90 leading-relaxed max-w-2xl">
@@ -70,10 +89,38 @@ export default function CustomerHomePage() {
               flaky Madurai Bun Parotta, and signature Mutton Kari Dosai.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            {/* Quick Highlight Stats */}
+            <div className="grid grid-cols-3 gap-2 sm:max-w-lg pt-1">
+              <div className="rounded-xl bg-white/10 border border-[#E5B928]/30 px-3 py-2 backdrop-blur-xs">
+                <p className="text-base sm:text-lg font-extrabold text-[#E5B928]">
+                  {categories.filter((c) => c.enabled).length}
+                </p>
+                <p className="text-[10px] sm:text-[11px] text-[#F6EBD5]/85 font-medium">
+                  Menu Categories
+                </p>
+              </div>
+              <div className="rounded-xl bg-white/10 border border-[#E5B928]/30 px-3 py-2 backdrop-blur-xs">
+                <p className="text-base sm:text-lg font-extrabold text-[#E5B928]">
+                  {menuItems.filter((m) => m.enabled).length}+
+                </p>
+                <p className="text-[10px] sm:text-[11px] text-[#F6EBD5]/85 font-medium">
+                  Fresh Dishes
+                </p>
+              </div>
+              <div className="rounded-xl bg-white/10 border border-[#E5B928]/30 px-3 py-2 backdrop-blur-xs">
+                <p className="text-base sm:text-lg font-extrabold text-[#E5B928]">
+                  AC &amp; Parcel
+                </p>
+                <p className="text-[10px] sm:text-[11px] text-[#F6EBD5]/85 font-medium">
+                  Family Dining
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
               <Link
                 href="/customer/menu"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#E5B928] hover:bg-[#d4a91f] text-[#3D2118] text-sm font-extrabold shadow-lg transition-colors"
+                className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-2xl bg-[#E5B928] hover:bg-[#d4a91f] text-[#3D2118] text-xs sm:text-sm font-extrabold shadow-lg transition-all"
               >
                 <span>Browse Complete Menu ({categories.filter((c) => c.enabled).length} Categories)</span>
                 <ArrowRight className="w-4 h-4" />
@@ -82,14 +129,14 @@ export default function CustomerHomePage() {
                 <>
                   <Link
                     href="/customer/signin"
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-sm font-bold transition-colors"
+                    className="inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-bold transition-colors"
                   >
                     <LogIn className="w-4 h-4 text-[#E5B928]" />
                     <span>Sign In to Order</span>
                   </Link>
                   <Link
                     href="/customer/signup"
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#780B0B] hover:bg-[#580707] border border-[#E5B928]/40 text-white text-sm font-bold transition-colors"
+                    className="inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-2xl bg-[#780B0B] hover:bg-[#580707] border border-[#E5B928]/40 text-white text-xs sm:text-sm font-bold transition-colors"
                   >
                     <UserPlus className="w-4 h-4 text-[#E5B928]" />
                     <span>Create Account</span>
@@ -98,11 +145,16 @@ export default function CustomerHomePage() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 pt-3 text-xs text-[#F6EBD5]/85">
-              <span className="inline-flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-5 pt-2 text-xs text-[#F6EBD5]/85">
+              <a
+                href={GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-[#E5B928] underline-offset-2 hover:underline transition-colors"
+              >
                 <MapPin className="w-4 h-4 text-[#E5B928]" />
-                {settings.location}
-              </span>
+                <span>{settings.location}</span>
+              </a>
               <span className="inline-flex items-center gap-1.5">
                 <Phone className="w-4 h-4 text-[#E5B928]" />
                 {settings.phone}
@@ -111,38 +163,108 @@ export default function CustomerHomePage() {
                 <Clock className="w-4 h-4 text-[#E5B928]" />
                 Open Daily: 7:00 AM – 11:00 PM
               </span>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[#E5B928] font-semibold hover:underline"
+              >
+                <InstagramIcon className="w-4 h-4" />
+                <span>@nellaikarivirundhu</span>
+              </a>
             </div>
           </div>
 
           {/* Right Collage of Non-Veg Banners */}
           <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-            <div className="col-span-2 rounded-2xl overflow-hidden border-2 border-[#E5B928]/60 shadow-2xl h-52 sm:h-60">
+            <div className="col-span-2 relative rounded-2xl overflow-hidden border-2 border-[#E5B928]/70 shadow-2xl h-48 sm:h-60">
               <img
                 src="/images/banner.jpg"
                 alt="Nellai Kari Virundhu Non-Veg Banana Leaf Feast"
                 className="w-full h-full object-cover"
               />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#3D0404]/90 via-[#3D0404]/30 to-transparent px-4 py-3">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#E5B928]">
+                  Traditional Banana Leaf Feast
+                </span>
+                <p className="text-sm font-bold font-tamil text-white">
+                  நெல்லை கறிவிருந்து ஸ்பெஷல்
+                </p>
+              </div>
             </div>
-            <div className="rounded-2xl overflow-hidden border border-[#E5B928]/40 shadow-lg h-32">
+            <div className="relative rounded-2xl overflow-hidden border border-[#E5B928]/45 shadow-lg h-32">
               <img
                 src="/images/biryani-feast.jpg"
                 alt="Madurai Seeraga Samba Biryani"
                 className="w-full h-full object-cover"
               />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 py-1.5">
+                <p className="text-[11px] font-bold text-[#E5B928] font-tamil">
+                  சீரக சம்பா பிரியாணி
+                </p>
+              </div>
             </div>
-            <div className="rounded-2xl overflow-hidden border border-[#E5B928]/40 shadow-lg h-32">
+            <div className="relative rounded-2xl overflow-hidden border border-[#E5B928]/45 shadow-lg h-32">
               <img
                 src="/images/tandoori-parotta.jpg"
                 alt="Tandoori Chicken & Madurai Parotta"
                 className="w-full h-full object-cover"
               />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 py-1.5">
+                <p className="text-[11px] font-bold text-[#E5B928] font-tamil">
+                  தந்தூரி &amp; பன் புரோட்டா
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* EXPLORE ALL CATEGORIES STRIP */}
+      <section className="bg-[#FFF9EF] border-b border-[#E5D5BA]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm sm:text-base font-extrabold text-[#3D2118] font-tamil">
+              உணவு வகைகள் • Explore Menu Categories
+            </h2>
+            <Link
+              href="/customer/menu"
+              className="text-xs font-bold text-[#780B0B] hover:underline shrink-0"
+            >
+              View All →
+            </Link>
+          </div>
+          <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+            {[...categories]
+              .filter((c) => c.enabled)
+              .sort((a, b) => a.order - b.order)
+              .map((cat) => {
+                const count = menuItems.filter(
+                  (m) => m.enabled && m.categoryId === cat.id
+                ).length;
+                return (
+                  <Link
+                    key={cat.id}
+                    href={`/customer/menu?cat=${cat.id}`}
+                    className="group shrink-0 px-3.5 py-2.5 rounded-2xl bg-white border border-[#DECBAE] hover:border-[#780B0B] hover:bg-[#780B0B] hover:text-white transition-all shadow-2xs flex items-center gap-2.5"
+                  >
+                    <div>
+                      <p className="text-xs font-bold font-tamil leading-tight">
+                        {cat.nameTamil}
+                      </p>
+                      <p className="text-[10px] text-[#8A7468] group-hover:text-[#F6EBD5]/85">
+                        {cat.nameEnglish} ({count})
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+          </div>
+        </div>
+      </section>
+
       {/* POPULAR SIGNATURE DISHES */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#780B0B]">
@@ -161,39 +283,44 @@ export default function CustomerHomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {popularNonVeg.map((item) =>
             item ? (
-              <div
+              <Link
                 key={item.id}
-                className="rounded-2xl bg-[#FFF9EF] border border-[#E5D5BA] p-4 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-3"
+                href={`/customer/menu?cat=${item.categoryId}`}
+                className="group rounded-2xl bg-[#FFF9EF] border border-[#E5D5BA] p-2.5 sm:p-3.5 shadow-sm hover:shadow-lg hover:border-[#780B0B]/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-2 sm:gap-3"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="relative h-24 sm:h-32 rounded-xl overflow-hidden bg-white border border-[#EFE3CE]">
                   <img
                     src={item.image}
                     alt={item.nameEnglish}
-                    className="w-16 h-14 rounded-xl object-cover bg-white border border-[#EFE3CE]"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <VegIndicator type={item.vegType} />
+                  <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 bg-white/95 rounded-full p-1 shadow-xs">
+                    <VegIndicator type={item.vegType} />
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#3D2118] font-tamil">
+                <div className="space-y-0.5">
+                  <h3 className="text-sm sm:text-base font-bold text-[#3D2118] font-tamil leading-snug line-clamp-2">
                     {item.nameTamil}
                   </h3>
-                  <p className="text-xs text-[#8A7468]">{item.nameEnglish}</p>
-                  <p className="text-xs text-[#8A7468] mt-1.5 line-clamp-2">
+                  <p className="text-[11px] sm:text-xs font-medium text-[#780B0B]/80 truncate">
+                    {item.nameEnglish}
+                  </p>
+                  <p className="hidden sm:line-clamp-2 text-xs text-[#8A7468] mt-1.5">
                     {item.description}
                   </p>
                 </div>
-                <div className="pt-2 border-t border-[#EFE3CE] flex items-center justify-between">
-                  <span className="text-lg font-extrabold text-[#780B0B]">
+                <div className="pt-2 border-t border-[#EFE3CE] flex items-center justify-between gap-1">
+                  <span className="text-sm sm:text-lg font-extrabold text-[#780B0B]">
                     {formatCurrency(item.price, cur)}
                   </span>
-                  <span className="text-[11px] font-semibold text-[#24834A]">
-                    Chef&apos;s Special
+                  <span className="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 rounded-lg bg-[#780B0B]/10 text-[#780B0B] text-[10px] sm:text-[11px] font-bold group-hover:bg-[#780B0B] group-hover:text-white transition-colors">
+                    Order <ArrowRight className="w-3 h-3" />
                   </span>
                 </div>
-              </div>
+              </Link>
             ) : null
           )}
         </div>
@@ -437,6 +564,28 @@ export default function CustomerHomePage() {
                 <p className="font-bold text-[#780B0B]">Contact &amp; Parcels</p>
                 <p className="text-[#3D2118] mt-0.5 font-semibold">{settings.phone}</p>
               </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <a
+                href={GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#780B0B] hover:bg-[#580707] text-white text-xs font-bold shadow-xs transition-colors"
+              >
+                <MapPin className="w-4 h-4 text-[#E5B928]" />
+                <span>Get Directions (Google Maps)</span>
+                <ExternalLink className="w-3.5 h-3.5 text-[#E5B928]" />
+              </a>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E5B928] hover:bg-[#d4a91f] text-[#3D2118] text-xs font-extrabold shadow-xs transition-colors"
+              >
+                <InstagramIcon className="w-4 h-4" />
+                <span>Watch Reels on Instagram</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
         </div>

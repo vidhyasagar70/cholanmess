@@ -24,21 +24,29 @@ export default function CustomerOrdersPage() {
     [demoCustomerOrders, customer]
   );
 
+  const totalSpent = useMemo(
+    () => myOrders.reduce((s, o) => s + o.totalAmount, 0),
+    [myOrders]
+  );
+
   return (
     <CustomerShell requireAuth>
-      <div className="max-w-4xl mx-auto px-4 py-8 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-5 pb-24 md:pb-10">
+        <div className="rounded-3xl bg-gradient-to-r from-[#580707] via-[#780B0B] to-[#580707] text-white p-5 sm:p-6 shadow-md border border-[#E5B928]/40 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#3D2118]">My Orders</h1>
-            <p className="text-xs text-[#8A7468]">
-              Live order status synced with Nellai Kari Virundhu kitchen &amp; billing
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#E5B928]">
+              Nellai Kari Virundhu • Order Tracker
+            </span>
+            <h1 className="text-2xl font-extrabold mt-0.5">My Orders</h1>
+            <p className="text-xs text-[#F6EBD5]/85 mt-0.5">
+              {myOrders.length} orders • Total {formatCurrency(totalSpent, cur)}
             </p>
           </div>
           <Link
             href="/customer/menu"
-            className="px-4 py-2 rounded-xl bg-[#780B0B] text-white text-xs font-bold"
+            className="px-4 py-2.5 rounded-xl bg-[#E5B928] hover:bg-[#d4a91f] text-[#3D2118] text-xs font-extrabold shadow-xs"
           >
-            Order More Food
+            + Order More Food
           </Link>
         </div>
 
@@ -120,7 +128,7 @@ export default function CustomerOrdersPage() {
                         className="flex justify-between"
                       >
                         <span className="font-tamil">
-                          #{i.itemNumber} {i.nameTamil} × {i.quantity}
+                          {i.nameTamil} × {i.quantity}
                         </span>
                         <span className="font-semibold">
                           {formatCurrency(i.price * i.quantity, cur)}

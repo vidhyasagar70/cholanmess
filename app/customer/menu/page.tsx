@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -67,6 +67,14 @@ export default function CustomerMenuPage() {
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [instructions, setInstructions] = useState("");
 
+  useEffect(() => {
+    const paramCat = new URLSearchParams(window.location.search).get("cat");
+    if (paramCat) {
+      const id = setTimeout(() => setSelectedCatId(paramCat), 0);
+      return () => clearTimeout(id);
+    }
+  }, []);
+
   const enabledCategories = useMemo(
     () =>
       [...categories]
@@ -91,7 +99,6 @@ export default function CustomerMenuPage() {
         if (vegFilter !== "all" && m.vegType !== vegFilter) return false;
         if (q) {
           const hit =
-            String(m.itemNumber).includes(q) ||
             m.nameTamil.toLowerCase().includes(q) ||
             m.nameEnglish.toLowerCase().includes(q);
           if (!hit) return false;
@@ -195,7 +202,7 @@ export default function CustomerMenuPage() {
 
   return (
     <CustomerShell>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 pb-24">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6 pb-36 md:pb-24">
         {/* Guest Notice Banner when viewing menu BEFORE login */}
         {!isCustomerAuthenticated && (
           <div className="rounded-2xl bg-[#FFF9EF] border-2 border-[#E5B928] p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -292,7 +299,7 @@ export default function CustomerMenuPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search Tamil food name, English name, or item code (e.g. பிரியாணி, 305, Chicken)..."
+                placeholder="Search dishes in Tamil or English (e.g. பிரியாணி, Mutton, Dosai)..."
                 className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-[#DECBAE] text-xs sm:text-sm font-tamil focus:outline-none focus:border-[#780B0B]"
               />
               {search && (
@@ -390,7 +397,7 @@ export default function CustomerMenuPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
             {visibleItems.map((item) => {
               const cat = enabledCategories.find((c) => c.id === item.categoryId);
               const inCart = isCustomerAuthenticated
@@ -407,80 +414,92 @@ export default function CustomerMenuPage() {
                 <div
                   key={item.id}
                   className={cn(
-                    "rounded-2xl bg-[#FFF9EF] border border-[#E5D5BA] p-4 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-3",
-                    !item.available && "opacity-70 bg-gray-50"
+                    "group rounded-2xl bg-[#FFF9EF] border border-[#E5D5BA] p-2.5 sm:p-3.5 shadow-xs hover:shadow-lg hover:border-[#780B0B]/50 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-2 sm:gap-3",
+                    inCart > 0 && "ring-2 ring-[#780B0B]/30 border-[#780B0B]",
+                    !item.available && "opacity-75 bg-gray-50"
                   )}
                 >
-                  <div className="space-y-2.5">
-                    <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-2">
+                    <div
+                      onClick={() => setDetailItem(item)}
+                      className="relative h-24 sm:h-36 rounded-xl overflow-hidden bg-white border border-[#EFE3CE] cursor-pointer"
+                    >
                       <img
                         src={item.image}
                         alt={item.nameEnglish}
-                        onClick={() => setDetailItem(item)}
-                        className="w-20 h-16 rounded-xl object-cover bg-white border border-[#EFE3CE] cursor-pointer"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      <div className="flex flex-col items-end gap-1">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] font-semibold text-[#8A7468] uppercase">
-                            {typeLabel}
-                          </span>
-                          <VegIndicator type={item.vegType} />
-                        </div>
-                        <span className="px-2 py-0.5 rounded-md bg-[#F6EBD5] text-[10px] font-bold text-[#780B0B] font-tamil">
-                          {cat?.nameTamil} • #{item.itemNumber}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />
+                      <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 inline-flex items-center gap-1 px-1.5 py-0.5 sm:px-2 rounded-full bg-white/95 backdrop-blur-xs shadow-xs">
+                        <VegIndicator type={item.vegType} />
+                        <span className="hidden sm:inline text-[10px] font-bold text-[#3D2118] uppercase">
+                          {typeLabel}
                         </span>
                       </div>
+                      <span className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 max-w-[85%] truncate px-1.5 py-0.5 sm:px-2 rounded-md bg-[#780B0B]/90 text-[#FFF9EF] text-[9px] sm:text-[10px] font-bold font-tamil">
+                        {cat?.nameTamil}
+                      </span>
+                      {!item.available && (
+                        <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
+                          <span className="px-2.5 py-1 rounded-full bg-[#D43B36] text-white text-[10px] sm:text-[11px] font-bold uppercase">
+                            Sold Out
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div
                       onClick={() => setDetailItem(item)}
-                      className="cursor-pointer"
+                      className="cursor-pointer space-y-0.5"
                     >
-                      <h3 className="text-base font-bold text-[#3D2118] font-tamil leading-snug">
+                      <h3 className="text-sm sm:text-base font-bold text-[#3D2118] font-tamil leading-snug line-clamp-2">
                         {item.nameTamil}
                       </h3>
-                      <p className="text-xs font-medium text-[#8A7468]">
+                      <p className="text-[11px] sm:text-xs font-semibold text-[#780B0B]/80 truncate">
                         {item.nameEnglish}
                       </p>
-                      <p className="text-xs text-[#8A7468] mt-1 line-clamp-2">
+                      <p className="hidden sm:line-clamp-2 text-xs text-[#8A7468] mt-1">
                         {item.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#EFE3CE] flex items-center justify-between gap-2">
-                    <div>
-                      <span className="text-lg font-extrabold text-[#780B0B]">
+                  <div className="pt-2 sm:pt-3 border-t border-[#EFE3CE] flex items-center justify-between gap-1.5">
+                    <div className="min-w-0">
+                      <span className="text-sm sm:text-lg font-extrabold text-[#780B0B]">
                         {formatCurrency(item.price, cur)}
                       </span>
                       {!item.available && (
-                        <span className="block text-[10px] font-bold text-[#D43B36]">
+                        <span className="hidden sm:block text-[10px] font-bold text-[#D43B36]">
                           Currently Unavailable
                         </span>
                       )}
                     </div>
 
                     {!item.available ? (
-                      <span className="px-3 py-2 rounded-xl bg-gray-200 text-gray-500 text-xs font-bold">
-                        Unavailable
+                      <span className="px-2 py-1 sm:px-3 sm:py-2 rounded-xl bg-gray-200 text-gray-500 text-[10px] sm:text-xs font-bold shrink-0">
+                        <span className="sm:hidden">Out</span>
+                        <span className="hidden sm:inline">Unavailable</span>
                       </span>
                     ) : isCustomerAuthenticated ? (
                       inCart > 0 ? (
-                        <div className="flex items-center gap-1.5 bg-white border border-[#780B0B] rounded-xl px-2 py-1">
+                        <div className="flex items-center gap-1 sm:gap-1.5 bg-white border border-[#780B0B] rounded-xl px-1.5 py-0.5 sm:px-2 sm:py-1 shrink-0">
                           <button
                             type="button"
                             onClick={() => updateDemoCartQty(item.id, -1)}
                             className="w-6 h-6 rounded-lg bg-[#F6EBD5] flex items-center justify-center cursor-pointer"
+                            aria-label={`Decrease ${item.nameEnglish}`}
                           >
                             <Minus className="w-3 h-3" />
                           </button>
-                          <span className="w-5 text-center text-xs font-extrabold text-[#780B0B]">
+                          <span className="w-4 sm:w-5 text-center text-xs font-extrabold text-[#780B0B]">
                             {inCart}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleOrderClick(item)}
                             className="w-6 h-6 rounded-lg bg-[#780B0B] text-white flex items-center justify-center cursor-pointer"
+                            aria-label={`Increase ${item.nameEnglish}`}
                           >
                             <Plus className="w-3 h-3" />
                           </button>
@@ -489,20 +508,22 @@ export default function CustomerMenuPage() {
                         <button
                           type="button"
                           onClick={() => handleOrderClick(item)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#780B0B] hover:bg-[#580707] text-white text-xs font-bold cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-[#780B0B] hover:bg-[#580707] text-white text-[11px] sm:text-xs font-bold cursor-pointer transition-colors shrink-0"
                         >
                           <Plus className="w-3.5 h-3.5 text-[#E5B928]" />
-                          Add to Cart
+                          <span className="sm:hidden">Add</span>
+                          <span className="hidden sm:inline">Add to Cart</span>
                         </button>
                       )
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleOrderClick(item)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#E5B928]/35 hover:bg-[#E5B928]/60 border border-[#D58A20]/40 text-[#3D2118] text-xs font-bold cursor-pointer transition-colors"
+                        className="inline-flex items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-[#E5B928]/35 hover:bg-[#E5B928]/60 border border-[#D58A20]/40 text-[#3D2118] text-[10px] sm:text-xs font-bold cursor-pointer transition-colors shrink-0"
                       >
                         <Lock className="w-3 h-3 text-[#780B0B]" />
-                        Sign In to Order
+                        <span className="sm:hidden">Order</span>
+                        <span className="hidden sm:inline">Sign In to Order</span>
                       </button>
                     )}
                   </div>
@@ -513,9 +534,9 @@ export default function CustomerMenuPage() {
         )}
       </div>
 
-      {/* Floating Cart & Checkout Bar for Logged-In Customers */}
+      {/* Floating Cart & Checkout Bar for Logged-In Customers (positioned cleanly above Mobile Bottom Nav) */}
       {isCustomerAuthenticated && totalCartQty > 0 && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl rounded-2xl bg-[#780B0B] text-white px-5 py-3.5 shadow-2xl border-2 border-[#E5B928] flex items-center justify-between gap-4">
+        <div className="fixed bottom-[76px] md:bottom-5 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-2xl rounded-2xl bg-gradient-to-r from-[#580707] via-[#780B0B] to-[#580707] text-white px-4 sm:px-5 py-3 shadow-2xl border-2 border-[#E5B928] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#E5B928] text-[#3D2118] flex items-center justify-center font-extrabold">
               <ShoppingBag className="w-5 h-5" />
@@ -545,11 +566,7 @@ export default function CustomerMenuPage() {
         open={Boolean(detailItem)}
         onClose={() => setDetailItem(null)}
         title={detailItem?.nameTamil || "Dish Details"}
-        subtitle={
-          detailItem
-            ? `${detailItem.nameEnglish} • Item #${detailItem.itemNumber}`
-            : ""
-        }
+        subtitle={detailItem ? detailItem.nameEnglish : ""}
         maxWidth="sm"
       >
         {detailItem && (
@@ -672,7 +689,7 @@ export default function CustomerMenuPage() {
                 >
                   <div className="min-w-0">
                     <p className="font-bold font-tamil text-[#3D2118] truncate">
-                      #{item.itemNumber} {item.nameTamil}
+                      {item.nameTamil}
                     </p>
                     <p className="text-[11px] text-[#8A7468]">
                       {formatCurrency(item.price, cur)} × {quantity} ={" "}

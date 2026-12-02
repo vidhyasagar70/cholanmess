@@ -33,6 +33,11 @@ export function ReceiptModal({ open, onClose, order, settings }: ReceiptModalPro
       <div className="space-y-4">
         <div className="receipt-print-area bg-white border border-dashed border-[#C9B79C] rounded-xl p-5 text-[#1a1a1a] text-xs shadow-inner font-sans">
           <div className="text-center border-b border-dashed border-gray-300 pb-3">
+            <img
+              src="/images/logo.jpg"
+              alt={settings.hotelName}
+              className="w-14 h-14 rounded-xl object-cover border border-[#780B0B]/30 mx-auto mb-2"
+            />
             <p className="font-bold text-base text-[#780B0B] font-tamil">
               {settings.receiptHeader || settings.brandNameTamil}
             </p>

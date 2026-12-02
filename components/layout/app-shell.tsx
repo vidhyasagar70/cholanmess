@@ -146,7 +146,7 @@ export function AppShell({
   if (!hasHydrated) {
     return (
       <div className="min-h-screen bg-[#F6EBD5] flex flex-col items-center justify-center p-6">
-        <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#E5B928] shadow-lg mb-4">
+        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-2 border-[#E5B928] shadow-xl mb-4 bg-[#580707]">
           <img
             src="/images/logo.jpg"
             alt="Nellai Kari Virundhu"
@@ -220,7 +220,7 @@ export function AppShell({
             href={getDefaultRouteForUser(user)}
             className="flex items-center gap-3 min-w-0"
           >
-            <div className="w-10 h-10 rounded-xl overflow-hidden border-2 border-[#E5B928] shrink-0 bg-[#580707]">
+            <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-[#E5B928] shadow-md shrink-0 bg-[#580707]">
               <img
                 src="/images/logo.jpg"
                 alt="Nellai Kari Virundhu"
@@ -387,6 +387,20 @@ export function AppShell({
                   </span>
                 )}
               </button>
+              <Link
+                href={getDefaultRouteForUser(user)}
+                className={cn(
+                  "w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border-2 border-[#E5B928] shadow-xs bg-[#580707] shrink-0",
+                  !isPosRoute && "lg:hidden"
+                )}
+                title={settings.hotelName}
+              >
+                <img
+                  src="/images/logo.jpg"
+                  alt="Nellai Kari Virundhu"
+                  className="w-full h-full object-cover"
+                />
+              </Link>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h1 className="text-base sm:text-lg font-bold text-[#3D2118] truncate font-tamil">

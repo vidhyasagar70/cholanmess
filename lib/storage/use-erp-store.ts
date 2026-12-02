@@ -150,6 +150,7 @@ interface ErpState {
   updateCategory: (id: string, patch: Partial<MenuCategory>) => ActionResult;
   deleteCategory: (id: string) => ActionResult;
   reorderCategory: (id: string, direction: "up" | "down") => ActionResult;
+  reorderCategories: (orderedIds: string[]) => ActionResult;
   addMenuItem: (item: Omit<MenuItem, "id">) => ActionResult;
   updateMenuItem: (id: string, patch: Partial<MenuItem>) => ActionResult;
   deleteMenuItem: (id: string) => ActionResult;
@@ -879,6 +880,32 @@ export const useErpStore = create<ErpState>()(
         sorted[idx] = { ...sorted[idx], order: sorted[swapIdx].order };
         sorted[swapIdx] = { ...sorted[swapIdx], order: tempOrder };
         set({ categories: sorted });
+        return { ok: true };
+      },
+
+      reorderCategories: (orderedIds) => {
+        if (!get().checkPermission("pos") && !get().checkPermission("menu")) {
+          return { ok: false, error: "Access denied: POS or Menu access required." };
+        }
+        const existing = get().categories;
+        const map = new Map(existing.map((c) => [c.id, c]));
+        const seen = new Set<string>();
+        const ordered: MenuCategory[] = [];
+        for (const id of orderedIds) {
+          const cat = map.get(id);
+          if (cat && !seen.has(id)) {
+            seen.add(id);
+            ordered.push(cat);
+          }
+        }
+        const remaining = existing
+          .filter((c) => !seen.has(c.id))
+          .sort((a, b) => a.order - b.order);
+        const combined = [...ordered, ...remaining].map((c, idx) => ({
+          ...c,
+          order: idx + 1,
+        }));
+        set({ categories: combined });
         return { ok: true };
       },
 

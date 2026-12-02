@@ -64,7 +64,14 @@ export default function CustomerSignUpPage() {
     <CustomerShell>
       <div className="max-w-md mx-auto my-10 px-4">
         <div className="rounded-3xl bg-[#FFF9EF] border border-[#E5D5BA] shadow-xl p-6 sm:p-8 space-y-5">
-          <div className="text-center space-y-1.5">
+          <div className="text-center space-y-2">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/15 mx-auto shadow-lg bg-[#580707]">
+              <img
+                src="/images/logo.jpg"
+                alt="Nellai Kari Virundhu"
+                className="w-full h-full object-cover"
+              />
+            </div>
             <h1 className="text-2xl font-bold text-[#3D2118]">
               Create Customer Account
             </h1>

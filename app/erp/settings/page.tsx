@@ -35,7 +35,7 @@ export default function SettingsPage() {
             <img
               src="/images/logo.jpg"
               alt="Hotel Logo"
-              className="w-12 h-12 rounded-xl object-cover border border-[#E5B928]"
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#E5B928] shadow-sm bg-[#580707]"
             />
             <div>
               <h2 className="text-base font-bold text-[#3D2118]">
