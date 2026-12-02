@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  Ban,
   CheckCircle2,
   CreditCard,
   Flame,
@@ -440,9 +441,10 @@ export default function CustomerMenuPage() {
                         {cat?.nameTamil}
                       </span>
                       {!item.available && (
-                        <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
-                          <span className="px-2.5 py-1 rounded-full bg-[#D43B36] text-white text-[10px] sm:text-[11px] font-bold uppercase">
-                            Sold Out
+                        <div className="absolute inset-0 bg-black/55 backdrop-blur-[1px] flex items-center justify-center p-2">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D43B36] text-white text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide shadow">
+                            <Ban className="w-3 h-3" />
+                            Out of Stock
                           </span>
                         </div>
                       )}
@@ -477,10 +479,15 @@ export default function CustomerMenuPage() {
                     </div>
 
                     {!item.available ? (
-                      <span className="px-2 py-1 sm:px-3 sm:py-2 rounded-xl bg-gray-200 text-gray-500 text-[10px] sm:text-xs font-bold shrink-0">
-                        <span className="sm:hidden">Out</span>
-                        <span className="hidden sm:inline">Unavailable</span>
-                      </span>
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-[#D43B36]/12 border border-[#D43B36]/30 text-[#D43B36] text-[10px] sm:text-xs font-extrabold cursor-not-allowed shrink-0"
+                      >
+                        <Ban className="w-3 h-3" />
+                        <span>Out of Stock</span>
+                      </button>
                     ) : isCustomerAuthenticated ? (
                       inCart > 0 ? (
                         <div className="flex items-center gap-1 sm:gap-1.5 bg-white border border-[#780B0B] rounded-xl px-1.5 py-0.5 sm:px-2 sm:py-1 shrink-0">
@@ -587,8 +594,15 @@ export default function CustomerMenuPage() {
                 <p className="text-2xl font-extrabold text-[#780B0B] mt-1">
                   {formatCurrency(detailItem.price, cur)}
                 </p>
-                <p className="text-xs font-semibold text-[#24834A]">
-                  {detailItem.available ? "Available Today" : "Currently Unavailable"}
+                <p
+                  className={cn(
+                    "text-xs font-bold mt-0.5",
+                    detailItem.available ? "text-[#24834A]" : "text-[#D43B36]"
+                  )}
+                >
+                  {detailItem.available
+                    ? "Available Today"
+                    : "Out of Stock • தற்போது கையிருப்பில் இல்லை"}
                 </p>
               </div>
             </div>
@@ -603,7 +617,7 @@ export default function CustomerMenuPage() {
               >
                 Close
               </button>
-              {detailItem.available && (
+              {detailItem.available ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -613,6 +627,16 @@ export default function CustomerMenuPage() {
                   className="px-4 py-2 rounded-xl bg-[#780B0B] text-white text-xs font-bold cursor-pointer"
                 >
                   {isCustomerAuthenticated ? "Add to Cart" : "Sign In to Order"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D43B36]/15 border border-[#D43B36]/35 text-[#D43B36] text-xs font-extrabold cursor-not-allowed"
+                >
+                  <Ban className="w-3.5 h-3.5" />
+                  Out of Stock
                 </button>
               )}
             </div>

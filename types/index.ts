@@ -2,6 +2,7 @@ export type ModuleId =
   | "dashboard"
   | "pos"
   | "orders"
+  | "online_orders"
   | "tables"
   | "kitchen"
   | "menu"

@@ -31,6 +31,13 @@ export const MODULES_META: ModuleMeta[] = [
     description: "Manage active, completed, and cancelled orders",
   },
   {
+    id: "online_orders",
+    label: "Online Orders",
+    labelTamil: "ஆன்லைன் ஆர்டர்கள்",
+    href: "/erp/online-orders",
+    description: "Online order dashboard, live orders, stock toggle & reports",
+  },
+  {
     id: "tables",
     label: "Tables",
     labelTamil: "மேசைகள்",
@@ -107,6 +114,7 @@ export function getDefaultRouteForUser(user: StaffMember | undefined | null): st
   if (user.allowedModules.includes("kitchen")) return "/erp/kitchen";
   if (user.allowedModules.includes("tables")) return "/erp/tables";
   if (user.allowedModules.includes("orders")) return "/erp/orders";
+  if (user.allowedModules.includes("online_orders")) return "/erp/online-orders";
   const firstPermitted = MODULES_META.find((m) =>
     user.allowedModules.includes(m.id)
   );

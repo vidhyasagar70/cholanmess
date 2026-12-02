@@ -29,6 +29,7 @@ import type {
 import { INITIAL_CATEGORIES, INITIAL_MENU_ITEMS } from "@/lib/mock-data/menu";
 import {
   INITIAL_CUSTOMERS,
+  INITIAL_DEMO_CUSTOMER_ORDERS,
   INITIAL_EXPENSES,
   INITIAL_INGREDIENTS,
   INITIAL_NOTIFICATIONS,
@@ -153,6 +154,7 @@ interface ErpState {
   reorderCategories: (orderedIds: string[]) => ActionResult;
   addMenuItem: (item: Omit<MenuItem, "id">) => ActionResult;
   updateMenuItem: (id: string, patch: Partial<MenuItem>) => ActionResult;
+  setMenuItemAvailability: (id: string, available: boolean) => ActionResult;
   deleteMenuItem: (id: string) => ActionResult;
 
   // Staff Accounts
@@ -197,7 +199,7 @@ export const useErpStore = create<ErpState>()(
       currentCustomerId: null,
       rememberCustomer: true,
       demoCart: [],
-      demoCustomerOrders: [],
+      demoCustomerOrders: INITIAL_DEMO_CUSTOMER_ORDERS,
 
       staff: INITIAL_STAFF,
       categories: INITIAL_CATEGORIES,
@@ -461,7 +463,7 @@ export const useErpStore = create<ErpState>()(
               type: "info" as const,
               timestamp: now,
               read: false,
-              link: "/erp/kitchen",
+              link: "/erp/online-orders",
             },
             ...s.notifications,
           ].slice(0, 30),
@@ -622,6 +624,7 @@ export const useErpStore = create<ErpState>()(
         const permitted =
           state.checkPermission("kitchen") ||
           state.checkPermission("orders") ||
+          state.checkPermission("online_orders") ||
           state.checkPermission("pos");
 
         if (!permitted) {
@@ -631,6 +634,7 @@ export const useErpStore = create<ErpState>()(
         if (!order) return { ok: false, error: "Order not found." };
 
         const now = new Date().toISOString();
+        const readableStatus = status.charAt(0).toUpperCase() + status.slice(1);
         set((s) => ({
           orders: s.orders.map((o) => {
             if (o.id !== orderId) return o;
@@ -644,6 +648,9 @@ export const useErpStore = create<ErpState>()(
                 status === "ready" && !o.kitchenReadyAt ? now : o.kitchenReadyAt,
             };
           }),
+          demoCustomerOrders: s.demoCustomerOrders.map((co) =>
+            co.linkedErpOrderId === orderId ? { ...co, status: readableStatus } : co
+          ),
           tables: s.tables.map((t) => {
             if (t.currentOrderId !== orderId) return t;
             if (status === "completed" || status === "cancelled") {
@@ -664,7 +671,7 @@ export const useErpStore = create<ErpState>()(
               order.tableNumber ? `Table ${order.tableNumber}` : order.orderType.toUpperCase()
             } is ready for serving.`,
             type: "success",
-            link: "/erp/orders",
+            link: order.staffId === "customer_web" ? "/erp/online-orders" : "/erp/orders",
           });
         }
 
@@ -673,7 +680,11 @@ export const useErpStore = create<ErpState>()(
 
       completeOrderPayment: (orderId, paymentMethod, splitDetails) => {
         const state = get();
-        if (!state.checkPermission("pos") && !state.checkPermission("orders")) {
+        if (
+          !state.checkPermission("pos") &&
+          !state.checkPermission("orders") &&
+          !state.checkPermission("online_orders")
+        ) {
           return { ok: false, error: "Access denied: cannot complete payment." };
         }
         const order = state.orders.find((o) => o.id === orderId);
@@ -694,6 +705,9 @@ export const useErpStore = create<ErpState>()(
                 }
               : o
           ),
+          demoCustomerOrders: s.demoCustomerOrders.map((co) =>
+            co.linkedErpOrderId === orderId ? { ...co, status: "Completed" } : co
+          ),
           tables: s.tables.map((t) =>
             t.currentOrderId === orderId
               ? { ...t, status: "cleaning", currentOrderId: undefined }
@@ -706,7 +720,11 @@ export const useErpStore = create<ErpState>()(
 
       cancelOrder: (orderId, reason) => {
         const state = get();
-        if (!state.checkPermission("orders") && !state.checkPermission("pos")) {
+        if (
+          !state.checkPermission("orders") &&
+          !state.checkPermission("online_orders") &&
+          !state.checkPermission("pos")
+        ) {
           return { ok: false, error: "Access denied: cannot cancel order." };
         }
         const now = new Date().toISOString();
@@ -720,6 +738,9 @@ export const useErpStore = create<ErpState>()(
                   updatedAt: now,
                 }
               : o
+          ),
+          demoCustomerOrders: s.demoCustomerOrders.map((co) =>
+            co.linkedErpOrderId === orderId ? { ...co, status: "Cancelled" } : co
           ),
           tables: s.tables.map((t) =>
             t.currentOrderId === orderId
@@ -952,6 +973,24 @@ export const useErpStore = create<ErpState>()(
         }
         set((s) => ({
           menuItems: s.menuItems.map((m) => (m.id === id ? { ...m, ...patch } : m)),
+        }));
+        return { ok: true, id };
+      },
+
+      setMenuItemAvailability: (id, available) => {
+        if (
+          !get().checkPermission("online_orders") &&
+          !get().checkPermission("menu")
+        ) {
+          return {
+            ok: false,
+            error: "Access denied: Online Orders or Menu Management access required.",
+          };
+        }
+        set((s) => ({
+          menuItems: s.menuItems.map((m) =>
+            m.id === id ? { ...m, available } : m
+          ),
         }));
         return { ok: true, id };
       },
@@ -1193,7 +1232,7 @@ export const useErpStore = create<ErpState>()(
           settings: INITIAL_SETTINGS,
           nextBillSeq: 1045,
           demoCart: [],
-          demoCustomerOrders: [],
+          demoCustomerOrders: INITIAL_DEMO_CUSTOMER_ORDERS,
           currentUserId: INITIAL_STAFF.some((s) => s.id === currentId)
             ? currentId
             : "staff_admin",

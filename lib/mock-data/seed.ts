@@ -1,5 +1,6 @@
 import type {
   CustomerAccount,
+  DemoCustomerOrder,
   Expense,
   Ingredient,
   NotificationItem,
@@ -116,6 +117,7 @@ export const INITIAL_STAFF: StaffMember[] = [
       "dashboard",
       "pos",
       "orders",
+      "online_orders",
       "tables",
       "kitchen",
       "menu",
@@ -174,6 +176,8 @@ function buildOrder(params: {
   splitDetails?: Order["splitDetails"];
   staffId: string;
   staffName: string;
+  customerName?: string;
+  customerPhone?: string;
   createdAt: string;
   notes?: string;
 }): Order {
@@ -204,6 +208,8 @@ function buildOrder(params: {
     splitDetails: params.splitDetails,
     staffId: params.staffId,
     staffName: params.staffName,
+    customerName: params.customerName,
+    customerPhone: params.customerPhone,
     createdAt: params.createdAt,
     updatedAt: params.createdAt,
     notes: params.notes,
@@ -438,7 +444,163 @@ export const INITIAL_ORDERS: Order[] = [
     staffName: "Floor & Billing (R. Murugesan)",
     createdAt: daysAgoIso(6, 13, 50),
   }),
+
+  // Sample Online Orders from Customer Website
+  buildOrder({
+    id: "ord_web_1",
+    billNumber: "ONL-1001",
+    orderType: "parcel",
+    status: "preparing",
+    items: [pickItem("item_805", 2), pickItem("item_1201", 1)],
+    paymentMethod: "upi",
+    paymentStatus: "paid",
+    staffId: "customer_web",
+    staffName: "Customer Web",
+    customerName: "Aravindhan Kumar",
+    customerPhone: "9842155501",
+    createdAt: minsAgoIso(18),
+    notes: "Customer Web (DELIVERY) | Addr: 12/4 Temple Street, Vadipatti | Note: Send extra salna",
+  }),
+  buildOrder({
+    id: "ord_web_2",
+    billNumber: "ONL-1002",
+    orderType: "takeaway",
+    status: "new",
+    items: [pickItem("item_305", 2), pickItem("item_901", 4)],
+    paymentMethod: "cash",
+    paymentStatus: "pending",
+    staffId: "customer_web",
+    staffName: "Customer Web",
+    customerName: "Priya Dharshini",
+    customerPhone: "9842199811",
+    createdAt: minsAgoIso(7),
+    notes: "Customer Web (TAKEAWAY) | Note: Will pick up in 15 mins",
+  }),
+  buildOrder({
+    id: "ord_web_3",
+    billNumber: "ONL-1003",
+    orderType: "parcel",
+    status: "completed",
+    items: [pickItem("item_801", 3), pickItem("item_1001", 1)],
+    paymentMethod: "upi",
+    paymentStatus: "paid",
+    staffId: "customer_web",
+    staffName: "Customer Web",
+    customerName: "Senthil Nathan",
+    customerPhone: "9443188702",
+    createdAt: hoursAgoIso(2.4),
+    notes: "Customer Web (DELIVERY) | Addr: Near Madurai Main Road, Vadipatti",
+  }),
+  buildOrder({
+    id: "ord_web_4",
+    billNumber: "ONL-1004",
+    orderType: "dine-in",
+    status: "completed",
+    items: [pickItem("item_104", 2), pickItem("item_502", 1)],
+    paymentMethod: "card",
+    paymentStatus: "paid",
+    staffId: "customer_web",
+    staffName: "Customer Web",
+    customerName: "Aravindhan Kumar",
+    customerPhone: "9842155501",
+    createdAt: daysAgoIso(1, 13, 15),
+    notes: "Customer Web (DINE-IN)",
+  }),
 ];
+
+export const INITIAL_DEMO_CUSTOMER_ORDERS: DemoCustomerOrder[] = (() => {
+  const webSeed: Array<{
+    id: string;
+    linkedId: string;
+    orderNumber: string;
+    customerId: string;
+    orderType: DemoCustomerOrder["orderType"];
+    paymentOption: DemoCustomerOrder["paymentOption"];
+    customerName: string;
+    customerPhone: string;
+    deliveryAddress?: string;
+    instructions?: string;
+    status: string;
+  }> = [
+    {
+      id: "cord_1",
+      linkedId: "ord_web_1",
+      orderNumber: "ONL-1001",
+      customerId: "cust_demo_1",
+      orderType: "delivery",
+      paymentOption: "upi",
+      customerName: "Aravindhan Kumar",
+      customerPhone: "9842155501",
+      deliveryAddress: "12/4 Temple Street, Vadipatti",
+      instructions: "Send extra salna",
+      status: "Preparing",
+    },
+    {
+      id: "cord_2",
+      linkedId: "ord_web_2",
+      orderNumber: "ONL-1002",
+      customerId: "cust_web_guest_1",
+      orderType: "takeaway",
+      paymentOption: "cash",
+      customerName: "Priya Dharshini",
+      customerPhone: "9842199811",
+      instructions: "Will pick up in 15 mins",
+      status: "Order Placed",
+    },
+    {
+      id: "cord_3",
+      linkedId: "ord_web_3",
+      orderNumber: "ONL-1003",
+      customerId: "cust_web_guest_2",
+      orderType: "delivery",
+      paymentOption: "upi",
+      customerName: "Senthil Nathan",
+      customerPhone: "9443188702",
+      deliveryAddress: "Near Madurai Main Road, Vadipatti",
+      status: "Completed",
+    },
+    {
+      id: "cord_4",
+      linkedId: "ord_web_4",
+      orderNumber: "ONL-1004",
+      customerId: "cust_demo_1",
+      orderType: "dine-in",
+      paymentOption: "card",
+      customerName: "Aravindhan Kumar",
+      customerPhone: "9842155501",
+      status: "Completed",
+    },
+  ];
+
+  return webSeed.map((meta) => {
+    const erp = INITIAL_ORDERS.find((o) => o.id === meta.linkedId)!;
+    return {
+      id: meta.id,
+      orderNumber: meta.orderNumber,
+      linkedErpOrderId: erp.id,
+      customerId: meta.customerId,
+      orderType: meta.orderType,
+      paymentOption: meta.paymentOption,
+      customerName: meta.customerName,
+      customerPhone: meta.customerPhone,
+      deliveryAddress: meta.deliveryAddress,
+      instructions: meta.instructions,
+      items: erp.items.map((i) => ({
+        menuItemId: i.menuItemId,
+        itemNumber: i.itemNumber,
+        nameTamil: i.nameTamil,
+        nameEnglish: i.nameEnglish,
+        price: i.price,
+        quantity: i.quantity,
+      })),
+      subtotal: erp.subtotal,
+      taxAmount: erp.taxAmount,
+      totalAmount: erp.grandTotal,
+      createdAt: erp.createdAt,
+      status: meta.status,
+    };
+  });
+})();
 
 export const INITIAL_EXPENSES: Expense[] = [
   {
