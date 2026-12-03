@@ -610,7 +610,7 @@ export default function MenuManagementPage() {
                   Original Poster Spelling Preservation &amp; Correction Tool
                 </p>
                 <p>
-                  All items from the original Nellai Kari Virundhu poster were seeded
+                  All items from the original Cholan Mess poster were seeded
                   verbatim. Review flagged Tamil headings or items below and edit or
                   confirm.
                 </p>

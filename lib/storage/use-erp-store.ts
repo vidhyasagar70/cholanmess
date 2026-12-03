@@ -43,7 +43,7 @@ import { ALL_MODULE_IDS, hasModuleAccess } from "@/lib/permissions";
 import { calculateOrderTotals } from "@/lib/calculations";
 import { generateId } from "@/lib/utils";
 
-export const ERP_STORAGE_KEY = "nellai-kari-virundhu-erp-v3";
+export const ERP_STORAGE_KEY = "cholan-mess-erp-v2";
 
 export interface ActionResult {
   ok: boolean;
@@ -393,7 +393,7 @@ export const useErpStore = create<ErpState>()(
         );
 
         const now = new Date().toISOString();
-        const billNumber = `NKV-${state.nextBillSeq}`;
+        const billNumber = `CM-${state.nextBillSeq}`;
         const erpOrderType: OrderType =
           checkout.orderType === "delivery" ? "parcel" : checkout.orderType;
 
@@ -568,7 +568,7 @@ export const useErpStore = create<ErpState>()(
           return { ok: true, id: updated.id, order: updated };
         }
 
-        const billNumber = `NKV-${state.nextBillSeq}`;
+        const billNumber = `CM-${state.nextBillSeq}`;
         const newOrder: Order = {
           id: generateId("ord"),
           billNumber,

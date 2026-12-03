@@ -1,4 +1,4 @@
-# Nellai Kari Virundhu
+# Cholan Mess
 
 Restaurant website and ERP demo built with Next.js.
 

@@ -18,12 +18,12 @@ const notoSansTamil = Noto_Sans_Tamil({
 });
 
 export const metadata: Metadata = {
-  title: "Nellai Kari Virundhu | நெல்லை கறிவிருந்து ERP",
+  title: "Cholan Mess | சோழன் மெஸ் ERP",
   description:
-    "Modern Restaurant Billing & Hotel Management ERP for Nellai Kari Virundhu (நெல்லை கறிவிருந்து), Vadipatti, Madurai.",
+    "Modern Restaurant Billing & Hotel Management ERP for Cholan Mess (சோழன் மெஸ்), Kulasekarankottai, Vadipatti, Tamil Nadu 625218.",
   icons: {
-    icon: "/images/logo.jpg",
-    apple: "/images/logo.jpg",
+    icon: "/logo.webp",
+    apple: "/logo.webp",
   },
 };
 

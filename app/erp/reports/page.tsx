@@ -194,7 +194,7 @@ export default function ReportsPage() {
 
   const handleExportCsv = () => {
     exportToCsv(
-      `nellai-kari-virundhu-sales-report-${period}.csv`,
+      `cholan-mess-sales-report-${period}.csv`,
       ["Tamil Name", "English Name", "Qty Sold", "Revenue (INR)"],
       itemSales.map((i) => [i.nameTamil, i.nameEnglish, i.qty, i.revenue])
     );

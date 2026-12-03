@@ -51,7 +51,7 @@ export default function CustomerSignInPage() {
       toast.error(res.error || "Sign in failed");
       return;
     }
-    toast.success("Welcome to Nellai Kari Virundhu Menu!");
+    toast.success("Welcome to Cholan Mess Menu!");
     router.push("/customer/menu");
   };
 
@@ -60,10 +60,10 @@ export default function CustomerSignInPage() {
       <div className="max-w-md mx-auto my-10 px-4">
         <div className="rounded-3xl bg-[#FFF9EF] border border-[#E5D5BA] shadow-xl p-6 sm:p-8 space-y-6">
           <div className="text-center space-y-2.5">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/15 mx-auto shadow-lg bg-[#580707]">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/15 mx-auto shadow-lg bg-white">
               <img
-                src="/images/logo.jpg"
-                alt="Nellai Kari Virundhu"
+                src="/logo.webp"
+                alt="Cholan Mess"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -73,7 +73,7 @@ export default function CustomerSignInPage() {
             </span>
             <h1 className="text-2xl font-bold text-[#3D2118]">Customer Sign In</h1>
             <p className="text-xs text-[#8A7468]">
-              Sign in to browse the complete Nellai Kari Virundhu non-veg menu.
+              Sign in to browse the complete Cholan Mess non-veg menu.
             </p>
           </div>
 
@@ -155,7 +155,7 @@ export default function CustomerSignInPage() {
             </button>
 
             <p className="text-center text-xs text-[#8A7468]">
-              New to Nellai Kari Virundhu?{" "}
+              New to Cholan Mess?{" "}
               <Link
                 href="/customer/signup"
                 className="font-bold text-[#780B0B] hover:underline"

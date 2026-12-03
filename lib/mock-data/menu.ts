@@ -49,7 +49,7 @@ export const INITIAL_CATEGORIES: MenuCategory[] = [
     numberSeriesStart: 500,
     icon: "ChefHat",
     enabled: true,
-    description: "Authentic Nellai Kari Virundhu mutton delicacies (501–599)",
+    description: "Authentic Cholan Mess mutton delicacies (501–599)",
   },
   {
     id: "cat_chinese",
@@ -182,7 +182,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     available: true,
     enabled: true,
     image: "/images/menu/meals.svg",
-    description: "Unlimited Kari Virundhu meals served with mutton & chicken gravies.",
+    description: "Unlimited Cholan Mess meals served with mutton & chicken gravies.",
   },
   {
     id: "item_105",
@@ -864,7 +864,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     available: true,
     enabled: true,
     image: "/images/menu/biryani.svg",
-    description: "Biryani topped with crisp, fiery Nellai-style Chicken 65 pieces.",
+    description: "Biryani topped with crisp, fiery Cholan-style Chicken 65 pieces.",
   },
   {
     id: "item_805",

@@ -3,12 +3,15 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  BarChart3,
   Calendar,
   CalendarDays,
   CalendarRange,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   ClipboardList,
   Edit3,
   Eye,
@@ -28,7 +31,13 @@ import { useErpStore } from "@/lib/storage/use-erp-store";
 import { usePermissions } from "@/hooks/use-permissions";
 import { cn, formatCurrency, formatDate, formatTime } from "@/lib/utils";
 import { exportToExcel } from "@/lib/utils/excel";
-import type { Order, OrderStatus, OrderType, PaymentMethod } from "@/types";
+import type {
+  Order,
+  OrderItem,
+  OrderStatus,
+  OrderType,
+  PaymentMethod,
+} from "@/types";
 import { OrderStatusBadge } from "@/components/ui/status-badge";
 import { Modal } from "@/components/ui/modal";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -37,8 +46,24 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { toast } from "sonner";
 
 type OrderTab = "all" | "active" | "completed" | "cancelled";
-type PeriodFilterMode = "all" | "date" | "week" | "month" | "year" | "range";
+type PeriodFilterMode =
+  | "all"
+  | "today"
+  | "date"
+  | "week"
+  | "month"
+  | "year"
+  | "range";
 type TypeFilterTab = "all" | OrderType;
+
+const QUICK_MENU_CATEGORY_IDS = [
+  "cat_biryani",
+  "cat_parotta",
+  "cat_saapadu",
+  "cat_dosai",
+  "cat_mutton",
+  "cat_chicken",
+] as const;
 
 const STATUS_FLOW: OrderStatus[] = [
   "new",
@@ -71,6 +96,16 @@ function parseLocalDateKey(dateKey: string): Date | null {
   return new Date(y, m - 1, d);
 }
 
+function formatDateKeyDisplay(dateKey: string): string {
+  const d = parseLocalDateKey(dateKey);
+  if (!d) return dateKey;
+  return d.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 function getWeekBounds(anchorDateKey: string): {
   startKey: string;
   endKey: string;
@@ -83,26 +118,44 @@ function getWeekBounds(anchorDateKey: string): {
   // Monday as start of week
   const day = base.getDay();
   const diffToMon = day === 0 ? -6 : 1 - day;
-  const start = new Date(base.getFullYear(), base.getMonth(), base.getDate() + diffToMon);
-  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+  const start = new Date(
+    base.getFullYear(),
+    base.getMonth(),
+    base.getDate() + diffToMon
+  );
+  const end = new Date(
+    start.getFullYear(),
+    start.getMonth(),
+    start.getDate() + 6
+  );
   const fmt = (d: Date) =>
-    d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+    d.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   return {
     startKey: toLocalDateKey(start),
     endKey: toLocalDateKey(end),
-    label: `${fmt(start)} – ${fmt(end)} ${end.getFullYear()}`,
+    label: `${fmt(start)} – ${fmt(end)}`,
   };
 }
 
 function shiftDateKey(dateKey: string, deltaDays: number): string {
   const base = parseLocalDateKey(dateKey);
   if (!base) return dateKey;
-  const moved = new Date(base.getFullYear(), base.getMonth(), base.getDate() + deltaDays);
+  const moved = new Date(
+    base.getFullYear(),
+    base.getMonth(),
+    base.getDate() + deltaDays
+  );
   return toLocalDateKey(moved);
 }
 
 function formatMonthDisplay(monthKey: string): string {
-  if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || "Select Month";
+  if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) {
+    return monthKey || "Select Month";
+  }
   const [y, m] = monthKey.split("-").map(Number);
   return new Date(y, m - 1, 1).toLocaleDateString("en-IN", {
     month: "long",
@@ -125,6 +178,7 @@ export default function OrdersPage() {
   const deleteOrder = useErpStore((s) => s.deleteOrder);
   const createOrUpdateOrder = useErpStore((s) => s.createOrUpdateOrder);
   const menuItems = useErpStore((s) => s.menuItems);
+  const categories = useErpStore((s) => s.categories);
   const { can } = usePermissions();
 
   const cur = settings.currencySymbol || "₹";
@@ -135,6 +189,14 @@ export default function OrdersPage() {
   const [tab, setTab] = useState<OrderTab>("all");
   const [typeFilter, setTypeFilter] = useState<TypeFilterTab>("all");
   const [search, setSearch] = useState("");
+
+  // Menu Category & Specific Item Filters (e.g., Biryani, Parotta, or single dish)
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
+  const [selectedMenuItemId, setSelectedMenuItemId] = useState<string>("all");
+  const [showItemBreakdown, setShowItemBreakdown] = useState<boolean>(false);
+  const [breakdownView, setBreakdownView] = useState<"items" | "timeline">(
+    "items"
+  );
 
   // Time Period / Date-wise filters (client-initialized safely for Next.js static prerender)
   const [periodMode, setPeriodMode] = useState<PeriodFilterMode>("all");
@@ -170,6 +232,55 @@ export default function OrdersPage() {
   const [deleteTarget, setDeleteTarget] = useState<Order | null>(null);
   const [addItemId, setAddItemId] = useState<string>("");
 
+  const sortedCategories = useMemo(
+    () =>
+      [...categories]
+        .filter((c) => c.enabled)
+        .sort((a, b) => a.order - b.order),
+    [categories]
+  );
+
+  const categoryById = useMemo(
+    () => new Map(categories.map((c) => [c.id, c])),
+    [categories]
+  );
+
+  const itemCategoryMap = useMemo(() => {
+    const byId = new Map<string, string>();
+    const byNumber = new Map<number, string>();
+    for (const m of menuItems) {
+      byId.set(m.id, m.categoryId);
+      byNumber.set(m.itemNumber, m.categoryId);
+    }
+    return { byId, byNumber };
+  }, [menuItems]);
+
+  const selectableMenuItems = useMemo(() => {
+    const base =
+      selectedCategoryId === "all"
+        ? menuItems
+        : menuItems.filter((m) => m.categoryId === selectedCategoryId);
+    return [...base].sort((a, b) => a.itemNumber - b.itemNumber);
+  }, [menuItems, selectedCategoryId]);
+
+  const hasMenuFilter =
+    selectedCategoryId !== "all" || selectedMenuItemId !== "all";
+
+  const matchesMenuFilter = useMemo(() => {
+    return (item: OrderItem) => {
+      if (selectedMenuItemId !== "all") {
+        return item.menuItemId === selectedMenuItemId;
+      }
+      if (selectedCategoryId !== "all") {
+        const catId =
+          itemCategoryMap.byId.get(item.menuItemId) ||
+          itemCategoryMap.byNumber.get(item.itemNumber);
+        return catId === selectedCategoryId;
+      }
+      return true;
+    };
+  }, [selectedCategoryId, selectedMenuItemId, itemCategoryMap]);
+
   const availableYears = useMemo(() => {
     const years = new Set<string>();
     if (selectedYear) years.add(selectedYear);
@@ -187,13 +298,16 @@ export default function OrdersPage() {
     [weekAnchorDate, todayKey]
   );
 
-  // Filter 1: Apply Period / Date-wise filter + Search first
+  // Filter 1: Apply Period / Date-wise filter + Menu/Item filter + Search
   const periodAndSearchOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
     return orders.filter((o) => {
       const dayKey = toLocalDateKey(o.createdAt);
       if (!dayKey) return false;
 
+      if (periodMode === "today" && todayKey && dayKey !== todayKey) {
+        return false;
+      }
       if (periodMode === "date" && selectedDate && dayKey !== selectedDate) {
         return false;
       }
@@ -217,6 +331,10 @@ export default function OrdersPage() {
         if (toDate && dayKey > toDate) return false;
       }
 
+      if (hasMenuFilter && !o.items.some((i) => matchesMenuFilter(i))) {
+        return false;
+      }
+
       if (q) {
         const hit =
           o.billNumber.toLowerCase().includes(q) ||
@@ -237,6 +355,7 @@ export default function OrdersPage() {
   }, [
     orders,
     periodMode,
+    todayKey,
     selectedDate,
     weekBounds.startKey,
     weekBounds.endKey,
@@ -244,10 +363,12 @@ export default function OrdersPage() {
     selectedYear,
     fromDate,
     toDate,
+    hasMenuFilter,
+    matchesMenuFilter,
     search,
   ]);
 
-  // Status counts for current Period & Search filter
+  // Status counts for current Period, Menu & Search filter
   const statusCounts = useMemo(() => {
     const all = periodAndSearchOrders.length;
     const active = periodAndSearchOrders.filter(
@@ -272,44 +393,71 @@ export default function OrdersPage() {
     });
   }, [periodAndSearchOrders, tab]);
 
-  // Separate Order Type counts & separate revenue amounts (exclude cancelled from revenue unless specifically viewing Cancelled tab)
+  // Separate Order Type counts & separate revenue amounts (also tracks matched item sales when menu filter is active)
   const channelSummary = useMemo(() => {
     const billableOrders =
       tab === "cancelled"
         ? statusFilteredOrders
         : statusFilteredOrders.filter((o) => o.status !== "cancelled");
 
-    const init = { count: 0, amount: 0 };
-    const byType: Record<OrderType, { count: number; amount: number }> = {
-      "dine-in": { ...init },
-      parcel: { ...init },
-      takeaway: { ...init },
+    const init = () => ({
+      count: 0,
+      amount: 0,
+      itemQty: 0,
+      itemAmount: 0,
+    });
+    const byType: Record<
+      OrderType,
+      { count: number; amount: number; itemQty: number; itemAmount: number }
+    > = {
+      "dine-in": init(),
+      parcel: init(),
+      takeaway: init(),
     };
 
     for (const o of billableOrders) {
       byType[o.orderType].count += 1;
       byType[o.orderType].amount += o.grandTotal;
+      for (const item of o.items) {
+        if (matchesMenuFilter(item)) {
+          byType[o.orderType].itemQty += item.quantity;
+          byType[o.orderType].itemAmount += item.price * item.quantity;
+        }
+      }
     }
 
     const totalCount =
       byType["dine-in"].count + byType.parcel.count + byType.takeaway.count;
     const totalAmount =
       byType["dine-in"].amount + byType.parcel.amount + byType.takeaway.amount;
+    const totalItemQty =
+      byType["dine-in"].itemQty +
+      byType.parcel.itemQty +
+      byType.takeaway.itemQty;
+    const totalItemAmount =
+      byType["dine-in"].itemAmount +
+      byType.parcel.itemAmount +
+      byType.takeaway.itemAmount;
 
     const allTabCounts = {
       all: statusFilteredOrders.length,
-      "dine-in": statusFilteredOrders.filter((o) => o.orderType === "dine-in").length,
-      parcel: statusFilteredOrders.filter((o) => o.orderType === "parcel").length,
-      takeaway: statusFilteredOrders.filter((o) => o.orderType === "takeaway").length,
+      "dine-in": statusFilteredOrders.filter((o) => o.orderType === "dine-in")
+        .length,
+      parcel: statusFilteredOrders.filter((o) => o.orderType === "parcel")
+        .length,
+      takeaway: statusFilteredOrders.filter((o) => o.orderType === "takeaway")
+        .length,
     };
 
     return {
       byType,
       totalCount,
       totalAmount,
+      totalItemQty,
+      totalItemAmount,
       allTabCounts,
     };
-  }, [statusFilteredOrders, tab]);
+  }, [statusFilteredOrders, tab, matchesMenuFilter]);
 
   // Filter 3: Apply selected Order Type tab (All / Dining / Parcel / Takeaway)
   const filteredOrders = useMemo(() => {
@@ -322,26 +470,157 @@ export default function OrdersPage() {
     );
   }, [statusFilteredOrders, typeFilter]);
 
+  // Item-wise & Day/Month-wise Sales Breakdown for the active filters
+  const itemAnalytics = useMemo(() => {
+    const billableOrders =
+      tab === "cancelled"
+        ? filteredOrders
+        : filteredOrders.filter((o) => o.status !== "cancelled");
+
+    const dishMap = new Map<
+      string,
+      {
+        menuItemId: string;
+        itemNumber: number;
+        nameTamil: string;
+        nameEnglish: string;
+        categoryId: string;
+        categoryLabel: string;
+        unitPrice: number;
+        dineInQty: number;
+        parcelQty: number;
+        takeawayQty: number;
+        totalQty: number;
+        totalRevenue: number;
+        orderIds: Set<string>;
+      }
+    >();
+
+    const useMonthlyGrouping = periodMode === "year" || periodMode === "all";
+    const timelineMap = new Map<
+      string,
+      {
+        key: string;
+        label: string;
+        qty: number;
+        revenue: number;
+        orderIds: Set<string>;
+      }
+    >();
+
+    for (const o of billableOrders) {
+      const timelineKey = useMonthlyGrouping
+        ? toLocalMonthKey(o.createdAt)
+        : toLocalDateKey(o.createdAt);
+      const timelineLabel = useMonthlyGrouping
+        ? formatMonthDisplay(timelineKey)
+        : formatDateKeyDisplay(timelineKey);
+
+      for (const item of o.items) {
+        if (!matchesMenuFilter(item)) continue;
+
+        const catId =
+          itemCategoryMap.byId.get(item.menuItemId) ||
+          itemCategoryMap.byNumber.get(item.itemNumber) ||
+          "";
+        const cat = catId ? categoryById.get(catId) : undefined;
+        const categoryLabel = cat
+          ? `${cat.nameTamil} (${cat.nameEnglish})`
+          : "Other";
+
+        let entry = dishMap.get(item.menuItemId);
+        if (!entry) {
+          entry = {
+            menuItemId: item.menuItemId,
+            itemNumber: item.itemNumber,
+            nameTamil: item.nameTamil,
+            nameEnglish: item.nameEnglish,
+            categoryId: catId,
+            categoryLabel,
+            unitPrice: item.price,
+            dineInQty: 0,
+            parcelQty: 0,
+            takeawayQty: 0,
+            totalQty: 0,
+            totalRevenue: 0,
+            orderIds: new Set<string>(),
+          };
+          dishMap.set(item.menuItemId, entry);
+        }
+
+        if (o.orderType === "dine-in") entry.dineInQty += item.quantity;
+        else if (o.orderType === "parcel") entry.parcelQty += item.quantity;
+        else entry.takeawayQty += item.quantity;
+
+        entry.totalQty += item.quantity;
+        entry.totalRevenue += item.price * item.quantity;
+        entry.orderIds.add(o.id);
+
+        if (timelineKey) {
+          let tEntry = timelineMap.get(timelineKey);
+          if (!tEntry) {
+            tEntry = {
+              key: timelineKey,
+              label: timelineLabel,
+              qty: 0,
+              revenue: 0,
+              orderIds: new Set<string>(),
+            };
+            timelineMap.set(timelineKey, tEntry);
+          }
+          tEntry.qty += item.quantity;
+          tEntry.revenue += item.price * item.quantity;
+          tEntry.orderIds.add(o.id);
+        }
+      }
+    }
+
+    const items = Array.from(dishMap.values())
+      .map((d) => ({ ...d, ordersCount: d.orderIds.size }))
+      .sort((a, b) => b.totalRevenue - a.totalRevenue || b.totalQty - a.totalQty);
+
+    const timeline = Array.from(timelineMap.values())
+      .map((t) => ({ ...t, ordersCount: t.orderIds.size }))
+      .sort((a, b) => b.key.localeCompare(a.key));
+
+    const totalQty = items.reduce((s, i) => s + i.totalQty, 0);
+    const totalRevenue = items.reduce((s, i) => s + i.totalRevenue, 0);
+
+    return {
+      items,
+      timeline,
+      useMonthlyGrouping,
+      totalQty,
+      totalRevenue,
+    };
+  }, [
+    filteredOrders,
+    tab,
+    periodMode,
+    matchesMenuFilter,
+    itemCategoryMap,
+    categoryById,
+  ]);
+
   const activePeriodLabel = useMemo(() => {
+    if (periodMode === "today") {
+      return todayKey ? `Today (${formatDateKeyDisplay(todayKey)})` : "Today";
+    }
     if (periodMode === "date") {
-      const d = parseLocalDateKey(selectedDate);
-      return d
-        ? d.toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          })
-        : "Date Wise";
+      return selectedDate ? formatDateKeyDisplay(selectedDate) : "Date Wise";
     }
     if (periodMode === "week") return `Week: ${weekBounds.label}`;
     if (periodMode === "month") return `Month: ${formatMonthDisplay(selectedMonth)}`;
     if (periodMode === "year") return `Year: ${selectedYear}`;
     if (periodMode === "range") {
-      return `${fromDate || "..."} to ${toDate || "..."}`;
+      return `${formatDateKeyDisplay(fromDate) || "..."} to ${
+        formatDateKeyDisplay(toDate) || "..."
+      }`;
     }
     return "All Time";
   }, [
     periodMode,
+    todayKey,
     selectedDate,
     weekBounds.label,
     selectedMonth,
@@ -349,6 +628,18 @@ export default function OrdersPage() {
     fromDate,
     toDate,
   ]);
+
+  const activeMenuLabel = useMemo(() => {
+    if (selectedMenuItemId !== "all") {
+      const m = menuItems.find((it) => it.id === selectedMenuItemId);
+      if (m) return `#${m.itemNumber} ${m.nameTamil} (${m.nameEnglish})`;
+    }
+    if (selectedCategoryId !== "all") {
+      const cat = categoryById.get(selectedCategoryId);
+      if (cat) return `${cat.nameTamil} (${cat.nameEnglish})`;
+    }
+    return "All Menu Items";
+  }, [selectedMenuItemId, selectedCategoryId, menuItems, categoryById]);
 
   const handleExportExcel = () => {
     if (statusFilteredOrders.length === 0) {
@@ -417,8 +708,9 @@ export default function OrdersPage() {
         : "0%";
 
     const summaryRows: Array<Array<string | number>> = [
-      ["Restaurant", "Nellai Kari Virundhu (நெல்லை கறிவிருந்து)"],
+      ["Restaurant", "Cholan Mess (சோழன் மெஸ்)"],
       ["Filter Period", activePeriodLabel],
+      ["Menu / Item Filter", activeMenuLabel],
       ["Status Filter", tab.toUpperCase()],
       [
         "Selected View",
@@ -450,6 +742,17 @@ export default function OrdersPage() {
         channelSummary.totalAmount,
         "100%",
       ],
+      ...(hasMenuFilter
+        ? [
+            ["", "", "", ""],
+            [
+              `Matched Menu Sales (${activeMenuLabel})`,
+              `${channelSummary.totalItemQty} qty`,
+              channelSummary.totalItemAmount,
+              "",
+            ],
+          ]
+        : []),
     ];
 
     const sheets = [
@@ -457,6 +760,33 @@ export default function OrdersPage() {
         name: "Summary",
         headers: ["Field", "Value", "Amount / Metric", "Notes"],
         rows: summaryRows,
+      },
+      {
+        name: "Item Wise Sales",
+        headers: [
+          "Item #",
+          "Tamil Name",
+          "English Name",
+          "Category",
+          "Dining Qty",
+          "Parcel Qty",
+          "Takeaway Qty",
+          "Total Qty",
+          "Orders Count",
+          "Item Sales (INR)",
+        ],
+        rows: itemAnalytics.items.map((it) => [
+          it.itemNumber,
+          it.nameTamil,
+          it.nameEnglish,
+          it.categoryLabel,
+          it.dineInQty,
+          it.parcelQty,
+          it.takeawayQty,
+          it.totalQty,
+          it.ordersCount,
+          it.totalRevenue,
+        ]),
       },
       {
         name:
@@ -484,7 +814,9 @@ export default function OrdersPage() {
     ];
 
     const fileSuffix =
-      periodMode === "date"
+      periodMode === "today"
+        ? todayKey || "today"
+        : periodMode === "date"
         ? selectedDate
         : periodMode === "week"
         ? `week-${weekBounds.startKey}`
@@ -497,10 +829,10 @@ export default function OrdersPage() {
         : "all-time";
 
     exportToExcel(
-      `nellai-kari-virundhu-orders-${typeFilter}-${fileSuffix}.xlsx`,
+      `cholan-mess-orders-${typeFilter}-${fileSuffix}.xlsx`,
       sheets
     );
-    toast.success("Exported Excel (.xlsx) report with Dining, Parcel & Takeaway sheets!");
+    toast.success("Exported Excel (.xlsx) report with Item-Wise Sales & Channel sheets!");
   };
 
   const handleStatusChange = (orderId: string, status: OrderStatus) => {
@@ -716,6 +1048,7 @@ export default function OrdersPage() {
               {(
                 [
                   { id: "all", label: "All Time" },
+                  { id: "today", label: "Today" },
                   { id: "date", label: "Date Wise" },
                   { id: "week", label: "Week Wise" },
                   { id: "month", label: "Monthly Wise" },
@@ -741,6 +1074,13 @@ export default function OrdersPage() {
 
             {/* Dynamic Picker for Selected Period Mode */}
             <div className="flex flex-wrap items-center gap-2">
+              {periodMode === "today" && todayKey && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F6EBD5]/70 border border-[#DECBAE] text-xs font-bold text-[#780B0B]">
+                  <Calendar className="w-3.5 h-3.5" />
+                  Today: {formatDateKeyDisplay(todayKey)}
+                </span>
+              )}
+
               {periodMode === "date" && (
                 <div className="flex items-center gap-2">
                   <Calendar className="w-3.5 h-3.5 text-[#780B0B]" />
@@ -843,21 +1183,38 @@ export default function OrdersPage() {
 
               {periodMode === "range" && (
                 <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-semibold text-[#8A7468]">
+                    Start:
+                  </span>
                   <input
                     type="date"
                     value={fromDate}
                     onChange={(e) => setFromDate(e.target.value)}
-                    aria-label="From date"
+                    aria-label="Start date"
                     className="px-2.5 py-1.5 rounded-lg bg-[#FFF9EF] border border-[#DECBAE] text-xs font-semibold text-[#3D2118]"
                   />
-                  <span className="text-xs text-[#8A7468]">to</span>
+                  <span className="text-[11px] font-semibold text-[#8A7468]">
+                    End:
+                  </span>
                   <input
                     type="date"
                     value={toDate}
                     onChange={(e) => setToDate(e.target.value)}
-                    aria-label="To date"
+                    aria-label="End date"
                     className="px-2.5 py-1.5 rounded-lg bg-[#FFF9EF] border border-[#DECBAE] text-xs font-semibold text-[#3D2118]"
                   />
+                  {todayKey && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFromDate(shiftDateKey(todayKey, -6));
+                        setToDate(todayKey);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-[#F6EBD5] text-[#780B0B] text-[11px] font-bold cursor-pointer"
+                    >
+                      Last 7 Days
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -875,7 +1232,152 @@ export default function OrdersPage() {
             </div>
           </div>
 
-          {/* Row 3: Status Filter Pills + Search Box */}
+          {/* Row 3: Menu Category & Specific Item Sales Filter Bar (Biryani, Parotta, etc.) */}
+          <div className="p-3 rounded-xl bg-white border border-[#EFE3CE] space-y-2.5">
+            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-bold text-[#8A7468] mr-1 inline-flex items-center gap-1">
+                  <UtensilsCrossed className="w-3.5 h-3.5 text-[#780B0B]" />
+                  Menu Filter:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategoryId("all");
+                    setSelectedMenuItemId("all");
+                  }}
+                  className={cn(
+                    "px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer",
+                    !hasMenuFilter
+                      ? "bg-[#780B0B] text-white"
+                      : "bg-[#FFF9EF] border border-[#DECBAE] text-[#3D2118] hover:border-[#780B0B]"
+                  )}
+                >
+                  All Items
+                </button>
+                {QUICK_MENU_CATEGORY_IDS.map((catId) => {
+                  const cat = categoryById.get(catId);
+                  if (!cat || !cat.enabled) return null;
+                  const active =
+                    selectedCategoryId === cat.id && selectedMenuItemId === "all";
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategoryId(cat.id);
+                        setSelectedMenuItemId("all");
+                      }}
+                      className={cn(
+                        "px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-tamil transition-all cursor-pointer",
+                        active || selectedCategoryId === cat.id
+                          ? "bg-[#780B0B] text-white ring-1 ring-[#E5B928]"
+                          : "bg-[#FFF9EF] border border-[#DECBAE] text-[#3D2118] hover:border-[#780B0B]"
+                      )}
+                    >
+                      {cat.nameTamil} ({cat.nameEnglish})
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowItemBreakdown((v) => !v)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer self-start xl:self-auto",
+                  showItemBreakdown || hasMenuFilter
+                    ? "bg-[#E5B928] text-[#3D2118] shadow-2xs"
+                    : "bg-[#F6EBD5] text-[#780B0B] hover:bg-[#E5B928]/60"
+                )}
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>
+                  {showItemBreakdown || hasMenuFilter
+                    ? "Item Sales Breakdown"
+                    : `View Item-Wise Sales (${itemAnalytics.items.length})`}
+                </span>
+                {!hasMenuFilter &&
+                  (showItemBreakdown ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  ))}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+              <div className="lg:col-span-5">
+                <select
+                  value={selectedCategoryId}
+                  onChange={(e) => {
+                    setSelectedCategoryId(e.target.value);
+                    setSelectedMenuItemId("all");
+                  }}
+                  aria-label="Filter by menu category"
+                  className="w-full px-3 py-2 rounded-xl bg-[#FFF9EF] border border-[#DECBAE] text-xs font-semibold font-tamil text-[#3D2118] focus:outline-none focus:border-[#780B0B]"
+                >
+                  <option value="all">
+                    All Menu Categories ({sortedCategories.length})
+                  </option>
+                  {sortedCategories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.nameTamil} — {cat.nameEnglish}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="lg:col-span-5">
+                <select
+                  value={selectedMenuItemId}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    setSelectedMenuItemId(nextId);
+                    if (nextId !== "all" && selectedCategoryId === "all") {
+                      const catId = itemCategoryMap.byId.get(nextId);
+                      if (catId) setSelectedCategoryId(catId);
+                    }
+                  }}
+                  aria-label="Filter by specific menu item"
+                  className="w-full px-3 py-2 rounded-xl bg-[#FFF9EF] border border-[#DECBAE] text-xs font-semibold font-tamil text-[#3D2118] focus:outline-none focus:border-[#780B0B]"
+                >
+                  <option value="all">
+                    {selectedCategoryId === "all"
+                      ? `All Dishes (${selectableMenuItems.length} items)`
+                      : `All Dishes in ${
+                          categoryById.get(selectedCategoryId)?.nameEnglish ||
+                          "Category"
+                        } (${selectableMenuItems.length})`}
+                  </option>
+                  {selectableMenuItems.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      #{m.itemNumber} • {m.nameTamil} ({m.nameEnglish}) —{" "}
+                      {formatCurrency(m.price, cur)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-2 lg:col-span-2 flex justify-end">
+                {hasMenuFilter && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategoryId("all");
+                      setSelectedMenuItemId("all");
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl border border-[#DECBAE] bg-white hover:border-[#780B0B] text-xs font-bold text-[#780B0B] cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Reset Menu
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Row 4: Status Filter Pills + Search Box */}
           <div className="flex flex-col lg:flex-row lg:items-center gap-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {(
@@ -915,9 +1417,9 @@ export default function OrdersPage() {
           </div>
         </div>
 
-        {/* Separate Order Amount Summary Cards (Total, Dining, Parcel, Takeaway) */}
+        {/* Separate Order Amount Summary Cards (Adapts to Item Sales when Menu Filter is active) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-          {/* Card 1: All Orders Total */}
+          {/* Card 1: All Orders Total (or Selected Menu Total Sales) */}
           <button
             type="button"
             onClick={() => setTypeFilter("all")}
@@ -931,15 +1433,15 @@ export default function OrdersPage() {
             <div className="flex items-center justify-between gap-2">
               <span
                 className={cn(
-                  "text-xs font-bold uppercase tracking-wider",
+                  "text-xs font-bold uppercase tracking-wider truncate",
                   typeFilter === "all" ? "text-[#E5B928]" : "text-[#8A7468]"
                 )}
               >
-                Total Order Amount
+                {hasMenuFilter ? "Selected Item Sales" : "Total Order Amount"}
               </span>
               <span
                 className={cn(
-                  "w-8 h-8 rounded-xl flex items-center justify-center",
+                  "w-8 h-8 rounded-xl flex items-center justify-center shrink-0",
                   typeFilter === "all"
                     ? "bg-white/15 text-[#E5B928]"
                     : "bg-[#780B0B]/10 text-[#780B0B]"
@@ -949,15 +1451,24 @@ export default function OrdersPage() {
               </span>
             </div>
             <p className="text-2xl font-extrabold mt-2">
-              {formatCurrency(channelSummary.totalAmount, cur)}
+              {formatCurrency(
+                hasMenuFilter
+                  ? channelSummary.totalItemAmount
+                  : channelSummary.totalAmount,
+                cur
+              )}
             </p>
             <div
               className={cn(
-                "flex items-center justify-between text-[11px] mt-1.5",
+                "flex items-center justify-between text-[11px] mt-1.5 gap-2",
                 typeFilter === "all" ? "text-[#F6EBD5]/90" : "text-[#8A7468]"
               )}
             >
-              <span>{channelSummary.totalCount} orders</span>
+              <span>
+                {hasMenuFilter
+                  ? `${channelSummary.totalItemQty} qty • ${channelSummary.totalCount} orders`
+                  : `${channelSummary.totalCount} orders`}
+              </span>
               <span className="truncate max-w-[140px]">{activePeriodLabel}</span>
             </div>
           </button>
@@ -981,7 +1492,7 @@ export default function OrdersPage() {
                     typeFilter === "dine-in" ? "text-[#E5B928]" : "text-[#780B0B]"
                   )}
                 >
-                  Dining Amount
+                  {hasMenuFilter ? "Dining Item Sales" : "Dining Amount"}
                 </span>
                 <span
                   className={cn(
@@ -1004,7 +1515,12 @@ export default function OrdersPage() {
               </span>
             </div>
             <p className="text-2xl font-extrabold mt-2">
-              {formatCurrency(channelSummary.byType["dine-in"].amount, cur)}
+              {formatCurrency(
+                hasMenuFilter
+                  ? channelSummary.byType["dine-in"].itemAmount
+                  : channelSummary.byType["dine-in"].amount,
+                cur
+              )}
             </p>
             <div
               className={cn(
@@ -1012,8 +1528,24 @@ export default function OrdersPage() {
                 typeFilter === "dine-in" ? "text-[#F6EBD5]/90" : "text-[#8A7468]"
               )}
             >
-              <span>{channelSummary.byType["dine-in"].count} dining orders</span>
-              <span>{shareText(channelSummary.byType["dine-in"].amount)}</span>
+              <span>
+                {hasMenuFilter
+                  ? `${channelSummary.byType["dine-in"].itemQty} qty (${channelSummary.byType["dine-in"].count} orders)`
+                  : `${channelSummary.byType["dine-in"].count} dining orders`}
+              </span>
+              <span>
+                {hasMenuFilter
+                  ? `${
+                      channelSummary.totalItemAmount > 0
+                        ? Math.round(
+                            (channelSummary.byType["dine-in"].itemAmount /
+                              channelSummary.totalItemAmount) *
+                              100
+                          )
+                        : 0
+                    }%`
+                  : shareText(channelSummary.byType["dine-in"].amount)}
+              </span>
             </div>
           </button>
 
@@ -1036,7 +1568,7 @@ export default function OrdersPage() {
                     typeFilter === "parcel" ? "text-[#E5B928]" : "text-[#9A5F0D]"
                   )}
                 >
-                  Parcel Amount
+                  {hasMenuFilter ? "Parcel Item Sales" : "Parcel Amount"}
                 </span>
                 <span
                   className={cn(
@@ -1059,7 +1591,12 @@ export default function OrdersPage() {
               </span>
             </div>
             <p className="text-2xl font-extrabold mt-2">
-              {formatCurrency(channelSummary.byType.parcel.amount, cur)}
+              {formatCurrency(
+                hasMenuFilter
+                  ? channelSummary.byType.parcel.itemAmount
+                  : channelSummary.byType.parcel.amount,
+                cur
+              )}
             </p>
             <div
               className={cn(
@@ -1067,8 +1604,24 @@ export default function OrdersPage() {
                 typeFilter === "parcel" ? "text-[#F6EBD5]/90" : "text-[#8A7468]"
               )}
             >
-              <span>{channelSummary.byType.parcel.count} parcel orders</span>
-              <span>{shareText(channelSummary.byType.parcel.amount)}</span>
+              <span>
+                {hasMenuFilter
+                  ? `${channelSummary.byType.parcel.itemQty} qty (${channelSummary.byType.parcel.count} orders)`
+                  : `${channelSummary.byType.parcel.count} parcel orders`}
+              </span>
+              <span>
+                {hasMenuFilter
+                  ? `${
+                      channelSummary.totalItemAmount > 0
+                        ? Math.round(
+                            (channelSummary.byType.parcel.itemAmount /
+                              channelSummary.totalItemAmount) *
+                              100
+                          )
+                        : 0
+                    }%`
+                  : shareText(channelSummary.byType.parcel.amount)}
+              </span>
             </div>
           </button>
 
@@ -1091,7 +1644,7 @@ export default function OrdersPage() {
                     typeFilter === "takeaway" ? "text-[#E5B928]" : "text-[#24834A]"
                   )}
                 >
-                  Takeaway Amount
+                  {hasMenuFilter ? "Takeaway Item Sales" : "Takeaway Amount"}
                 </span>
                 <span
                   className={cn(
@@ -1114,7 +1667,12 @@ export default function OrdersPage() {
               </span>
             </div>
             <p className="text-2xl font-extrabold mt-2">
-              {formatCurrency(channelSummary.byType.takeaway.amount, cur)}
+              {formatCurrency(
+                hasMenuFilter
+                  ? channelSummary.byType.takeaway.itemAmount
+                  : channelSummary.byType.takeaway.amount,
+                cur
+              )}
             </p>
             <div
               className={cn(
@@ -1122,23 +1680,217 @@ export default function OrdersPage() {
                 typeFilter === "takeaway" ? "text-[#F6EBD5]/90" : "text-[#8A7468]"
               )}
             >
-              <span>{channelSummary.byType.takeaway.count} takeaway orders</span>
-              <span>{shareText(channelSummary.byType.takeaway.amount)}</span>
+              <span>
+                {hasMenuFilter
+                  ? `${channelSummary.byType.takeaway.itemQty} qty (${channelSummary.byType.takeaway.count} orders)`
+                  : `${channelSummary.byType.takeaway.count} takeaway orders`}
+              </span>
+              <span>
+                {hasMenuFilter
+                  ? `${
+                      channelSummary.totalItemAmount > 0
+                        ? Math.round(
+                            (channelSummary.byType.takeaway.itemAmount /
+                              channelSummary.totalItemAmount) *
+                              100
+                          )
+                        : 0
+                    }%`
+                  : shareText(channelSummary.byType.takeaway.amount)}
+              </span>
             </div>
           </button>
         </div>
+
+        {/* Item-Wise & Day/Month-Wise Sales Breakdown Panel */}
+        {(hasMenuFilter || showItemBreakdown) && (
+          <div className="rounded-2xl bg-[#FFF9EF] border border-[#E5D5BA] shadow-sm overflow-hidden">
+            <div className="px-4 py-3 bg-white border-b border-[#EFE3CE] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-sm font-extrabold text-[#3D2118] font-tamil">
+                    {activeMenuLabel} — Sales Breakdown
+                  </h2>
+                  <span className="px-2 py-0.5 rounded-full bg-[#F6EBD5] text-[#780B0B] text-[10px] font-bold">
+                    {activePeriodLabel}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#8A7468] mt-0.5">
+                  {itemAnalytics.totalQty} total qty sold •{" "}
+                  <strong className="text-[#780B0B]">
+                    {formatCurrency(itemAnalytics.totalRevenue, cur)}
+                  </strong>{" "}
+                  item sales across {itemAnalytics.items.length} menu dish(es)
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setBreakdownView("items")}
+                  className={cn(
+                    "px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors",
+                    breakdownView === "items"
+                      ? "bg-[#780B0B] text-white"
+                      : "bg-[#FFF9EF] border border-[#DECBAE] text-[#3D2118]"
+                  )}
+                >
+                  By Dish ({itemAnalytics.items.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBreakdownView("timeline")}
+                  className={cn(
+                    "px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors",
+                    breakdownView === "timeline"
+                      ? "bg-[#780B0B] text-white"
+                      : "bg-[#FFF9EF] border border-[#DECBAE] text-[#3D2118]"
+                  )}
+                >
+                  {itemAnalytics.useMonthlyGrouping
+                    ? `Per Month (${itemAnalytics.timeline.length})`
+                    : `Per Day (${itemAnalytics.timeline.length})`}
+                </button>
+              </div>
+            </div>
+
+            {itemAnalytics.items.length === 0 ? (
+              <div className="p-6 text-center text-xs text-[#8A7468]">
+                No sales recorded for <strong>{activeMenuLabel}</strong> in{" "}
+                <strong>{activePeriodLabel}</strong>.
+              </div>
+            ) : breakdownView === "items" ? (
+              <div className="overflow-x-auto max-h-80">
+                <table className="w-full text-left border-collapse">
+                  <thead className="sticky top-0 bg-white border-b border-[#EFE3CE] text-[10px] uppercase tracking-wider text-[#8A7468]">
+                    <tr>
+                      <th className="py-2.5 px-4">Dish (#Code &amp; Name)</th>
+                      <th className="py-2.5 px-3">Category</th>
+                      <th className="py-2.5 px-3 text-right">Dining</th>
+                      <th className="py-2.5 px-3 text-right">Parcel</th>
+                      <th className="py-2.5 px-3 text-right">Takeaway</th>
+                      <th className="py-2.5 px-3 text-right">Total Qty</th>
+                      <th className="py-2.5 px-4 text-right">Item Sales</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EFE3CE] text-xs">
+                    {itemAnalytics.items.map((dish) => {
+                      const isPicked = selectedMenuItemId === dish.menuItemId;
+                      return (
+                        <tr
+                          key={dish.menuItemId}
+                          onClick={() => {
+                            if (isPicked) {
+                              setSelectedMenuItemId("all");
+                            } else {
+                              if (dish.categoryId) {
+                                setSelectedCategoryId(dish.categoryId);
+                              }
+                              setSelectedMenuItemId(dish.menuItemId);
+                            }
+                          }}
+                          title="Click to filter orders for this item"
+                          className={cn(
+                            "cursor-pointer transition-colors",
+                            isPicked
+                              ? "bg-[#E5B928]/20"
+                              : "hover:bg-white/80"
+                          )}
+                        >
+                          <td className="py-2.5 px-4">
+                            <span className="font-bold text-[#3D2118] font-tamil">
+                              #{dish.itemNumber} {dish.nameTamil}
+                            </span>
+                            <span className="block text-[11px] text-[#8A7468]">
+                              {dish.nameEnglish} •{" "}
+                              {formatCurrency(dish.unitPrice, cur)}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 text-[11px] text-[#8A7468] font-tamil">
+                            {dish.categoryLabel}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-medium text-[#3D2118]">
+                            {dish.dineInQty}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-medium text-[#3D2118]">
+                            {dish.parcelQty}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-medium text-[#3D2118]">
+                            {dish.takeawayQty}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-extrabold text-[#780B0B]">
+                            {dish.totalQty}
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-extrabold text-[#3D2118]">
+                            {formatCurrency(dish.totalRevenue, cur)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="overflow-x-auto max-h-80">
+                <table className="w-full text-left border-collapse">
+                  <thead className="sticky top-0 bg-white border-b border-[#EFE3CE] text-[10px] uppercase tracking-wider text-[#8A7468]">
+                    <tr>
+                      <th className="py-2.5 px-4">
+                        {itemAnalytics.useMonthlyGrouping ? "Month" : "Date"}
+                      </th>
+                      <th className="py-2.5 px-3 text-right">Orders</th>
+                      <th className="py-2.5 px-3 text-right">Qty Sold</th>
+                      <th className="py-2.5 px-4 text-right">Item Sales</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EFE3CE] text-xs">
+                    {itemAnalytics.timeline.map((row) => (
+                      <tr
+                        key={row.key}
+                        onClick={() => {
+                          if (itemAnalytics.useMonthlyGrouping) {
+                            setPeriodMode("month");
+                            setSelectedMonth(row.key);
+                          } else {
+                            setPeriodMode("date");
+                            setSelectedDate(row.key);
+                          }
+                        }}
+                        title="Click to jump to this period"
+                        className="hover:bg-white/80 cursor-pointer transition-colors"
+                      >
+                        <td className="py-2.5 px-4 font-bold text-[#3D2118]">
+                          {row.label}
+                        </td>
+                        <td className="py-2.5 px-3 text-right text-[#8A7468]">
+                          {row.ordersCount}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-bold text-[#780B0B]">
+                          {row.qty}
+                        </td>
+                        <td className="py-2.5 px-4 text-right font-extrabold text-[#3D2118]">
+                          {formatCurrency(row.revenue, cur)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Orders Table */}
         {filteredOrders.length === 0 ? (
           <EmptyState
             icon={ClipboardList}
             title="No orders match this filter"
-            description="Try switching between Dining, Parcel, Takeaway, Status tabs, or adjusting the Date/Week/Month/Year filter."
+            description="Try switching between Dining, Parcel, Takeaway, Status tabs, Menu Item filter, or adjusting the Date/Week/Month/Year filter."
           />
         ) : (
           <div className="rounded-2xl bg-[#FFF9EF] border border-[#E5D5BA] shadow-sm overflow-hidden">
             <div className="px-4 py-2.5 bg-white border-b border-[#EFE3CE] flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2 font-bold text-[#3D2118]">
+              <div className="flex flex-wrap items-center gap-2 font-bold text-[#3D2118]">
                 <span>
                   Showing {filteredOrders.length}{" "}
                   {typeFilter === "all"
@@ -1148,13 +1900,22 @@ export default function OrdersPage() {
                 <span className="px-2 py-0.5 rounded-full bg-[#F6EBD5] text-[#780B0B] text-[10px]">
                   {activePeriodLabel}
                 </span>
+                {hasMenuFilter && (
+                  <span className="px-2 py-0.5 rounded-full bg-[#E5B928]/30 text-[#3D2118] text-[10px] font-tamil">
+                    {activeMenuLabel}
+                  </span>
+                )}
               </div>
               <span className="font-bold text-[#780B0B]">
-                View Total:{" "}
+                {hasMenuFilter ? "Matched Item Sales: " : "View Total: "}
                 {formatCurrency(
-                  filteredOrders
-                    .filter((o) => tab === "cancelled" || o.status !== "cancelled")
-                    .reduce((s, o) => s + o.grandTotal, 0),
+                  hasMenuFilter
+                    ? itemAnalytics.totalRevenue
+                    : filteredOrders
+                        .filter(
+                          (o) => tab === "cancelled" || o.status !== "cancelled"
+                        )
+                        .reduce((s, o) => s + o.grandTotal, 0),
                   cur
                 )}
               </span>
@@ -1176,7 +1937,20 @@ export default function OrdersPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EFE3CE] text-xs">
-                  {filteredOrders.map((ord) => (
+                  {filteredOrders.map((ord) => {
+                    const matchedItems = hasMenuFilter
+                      ? ord.items.filter((i) => matchesMenuFilter(i))
+                      : ord.items;
+                    const otherCount = hasMenuFilter
+                      ? ord.items.length - matchedItems.length
+                      : 0;
+                    const matchedSubtotal = hasMenuFilter
+                      ? matchedItems.reduce(
+                          (s, i) => s + i.price * i.quantity,
+                          0
+                        )
+                      : 0;
+                    return (
                     <tr key={ord.id} className="hover:bg-white/70 transition-colors">
                       <td className="py-3.5 px-4 font-bold text-[#780B0B] whitespace-nowrap">
                         {ord.billNumber}
@@ -1217,12 +1991,22 @@ export default function OrdersPage() {
                       </td>
                       <td className="py-3.5 px-4 max-w-xs">
                         <p className="font-tamil text-[#3D2118] font-medium truncate">
-                          {ord.items
+                          {matchedItems
                             .map((i) => `${i.nameTamil} ×${i.quantity}`)
                             .join(", ")}
                         </p>
                         <p className="text-[11px] text-[#8A7468]">
-                          {ord.items.reduce((s, i) => s + i.quantity, 0)} items
+                          {hasMenuFilter ? (
+                            <>
+                              <span className="font-bold text-[#780B0B]">
+                                {matchedItems.reduce((s, i) => s + i.quantity, 0)}{" "}
+                                matched ({formatCurrency(matchedSubtotal, cur)})
+                              </span>
+                              {otherCount > 0 && ` • +${otherCount} other item(s)`}
+                            </>
+                          ) : (
+                            `${ord.items.reduce((s, i) => s + i.quantity, 0)} items`
+                          )}
                         </p>
                       </td>
                       <td className="py-3.5 px-4 font-bold text-[#3D2118] whitespace-nowrap">
@@ -1331,7 +2115,8 @@ export default function OrdersPage() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

@@ -23,7 +23,7 @@ export default function SettingsPage() {
       toast.error(res.error || "Permission denied: cannot update settings.");
       return;
     }
-    toast.success("Nellai Kari Virundhu ERP settings saved!");
+    toast.success("Cholan Mess ERP settings saved!");
   };
 
   return (
@@ -33,9 +33,9 @@ export default function SettingsPage() {
         <div className="rounded-2xl bg-[#FFF9EF] border border-[#E5D5BA] p-6 shadow-sm space-y-4">
           <div className="flex items-center gap-3 pb-3 border-b border-[#EFE3CE]">
             <img
-              src="/images/logo.jpg"
+              src="/logo.webp"
               alt="Hotel Logo"
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#E5B928] shadow-sm bg-[#580707]"
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#E5B928] shadow-sm bg-white"
             />
             <div>
               <h2 className="text-base font-bold text-[#3D2118]">

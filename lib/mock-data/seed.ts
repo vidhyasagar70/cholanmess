@@ -35,19 +35,19 @@ function daysAgoDateStr(days: number): string {
 }
 
 export const INITIAL_SETTINGS: RestaurantSettings = {
-  hotelName: "Nellai Kari Virundhu",
-  brandName: "Nellai Kari Virundhu",
-  brandNameTamil: "நெல்லை கறிவிருந்து",
-  tagline: "High-Class Non-Vegetarian Restaurant • Traditional Madurai Kari Virundhu",
-  location: "Vadipatti, Madurai, Tamil Nadu",
-  address: "Main Road, Near Bus Stand, Vadipatti, Madurai - 625218",
+  hotelName: "Cholan Mess",
+  brandName: "Cholan Mess",
+  brandNameTamil: "சோழன் மெஸ்",
+  tagline: "High-Class Non-Vegetarian Restaurant • Traditional Cholan Mess",
+  location: "Kulasekarankottai, Vadipatti, Tamil Nadu",
+  address: "Cholan mess & party hall, Church hospital, near by Vadipatti, church, Kulasekarankottai, Vadipatti, Tamil Nadu 625218",
   phone: "+91 98421 77450",
   gstNumber: "33AABCN4821M1Z8",
   currencySymbol: "₹",
   language: "bilingual",
   taxEnabled: true,
   taxRate: 5,
-  receiptHeader: "நெல்லை கறிவிருந்து • Nellai Kari Virundhu",
+  receiptHeader: "சோழன் மெஸ் • Cholan Mess",
   receiptFooter: "நன்றி! மீண்டும் வருக! • Thank You, Visit Again!",
   showEnglishOnReceipt: true,
   autoSendToKitchen: true,
@@ -72,7 +72,7 @@ export const INITIAL_STAFF: StaffMember[] = [
   {
     id: "staff_admin",
     name: "M. Karthikeyan (Super Admin)",
-    employeeId: "NKV-001",
+    employeeId: "CM-001",
     mobile: "9842100001",
     email: "admin@demo.com",
     password: "password123",
@@ -84,7 +84,7 @@ export const INITIAL_STAFF: StaffMember[] = [
   {
     id: "staff_cashier",
     name: "Cashier 01 (K. Selvam)",
-    employeeId: "NKV-002",
+    employeeId: "CM-002",
     mobile: "9842100002",
     email: "cashier01@demo.com",
     password: "password123",
@@ -96,7 +96,7 @@ export const INITIAL_STAFF: StaffMember[] = [
   {
     id: "staff_kitchen",
     name: "Kitchen Staff (P. Pandiarajan)",
-    employeeId: "NKV-003",
+    employeeId: "CM-003",
     mobile: "9842100003",
     email: "kitchen01@demo.com",
     password: "password123",
@@ -108,7 +108,7 @@ export const INITIAL_STAFF: StaffMember[] = [
   {
     id: "staff_floor",
     name: "Floor & Billing (R. Murugesan)",
-    employeeId: "NKV-004",
+    employeeId: "CM-004",
     mobile: "9842100004",
     email: "ops@demo.com",
     password: "password123",
@@ -219,7 +219,7 @@ function buildOrder(params: {
 export const INITIAL_ORDERS: Order[] = [
   buildOrder({
     id: "ord_live_1",
-    billNumber: "NKV-1041",
+    billNumber: "CM-1041",
     orderType: "dine-in",
     tableId: "tbl_1",
     tableNumber: "T-01",
@@ -237,7 +237,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_live_2",
-    billNumber: "NKV-1042",
+    billNumber: "CM-1042",
     orderType: "dine-in",
     tableId: "tbl_3",
     tableNumber: "T-03",
@@ -254,7 +254,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_live_3",
-    billNumber: "NKV-1043",
+    billNumber: "CM-1043",
     orderType: "dine-in",
     tableId: "tbl_7",
     tableNumber: "AC-01",
@@ -273,7 +273,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_live_4",
-    billNumber: "NKV-1044",
+    billNumber: "CM-1044",
     orderType: "parcel",
     status: "confirmed",
     items: [pickItem("item_105", 3), pickItem("item_502", 1)],
@@ -287,7 +287,7 @@ export const INITIAL_ORDERS: Order[] = [
   // Completed today
   buildOrder({
     id: "ord_today_1",
-    billNumber: "NKV-1035",
+    billNumber: "CM-1035",
     orderType: "dine-in",
     status: "completed",
     items: [pickItem("item_104", 3), pickItem("item_501", 2), pickItem("item_506", 2)],
@@ -299,7 +299,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_today_2",
-    billNumber: "NKV-1036",
+    billNumber: "CM-1036",
     orderType: "takeaway",
     status: "completed",
     items: [pickItem("item_601", 2), pickItem("item_704", 1), pickItem("item_305", 1)],
@@ -311,7 +311,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_today_3",
-    billNumber: "NKV-1037",
+    billNumber: "CM-1037",
     orderType: "dine-in",
     status: "completed",
     items: [pickItem("item_201", 8), pickItem("item_303", 2), pickItem("item_307", 2)],
@@ -323,7 +323,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_today_4",
-    billNumber: "NKV-1038",
+    billNumber: "CM-1038",
     orderType: "parcel",
     status: "completed",
     items: [pickItem("item_103", 2), pickItem("item_105", 2), pickItem("item_503", 1)],
@@ -335,7 +335,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_today_5",
-    billNumber: "NKV-1039",
+    billNumber: "CM-1039",
     orderType: "dine-in",
     status: "completed",
     items: [pickItem("item_602", 2), pickItem("item_701", 1), pickItem("item_402", 2)],
@@ -348,7 +348,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_today_6",
-    billNumber: "NKV-1040",
+    billNumber: "CM-1040",
     orderType: "takeaway",
     status: "cancelled",
     items: [pickItem("item_605", 2), pickItem("item_202", 2)],
@@ -362,7 +362,7 @@ export const INITIAL_ORDERS: Order[] = [
   // Previous days
   buildOrder({
     id: "ord_hist_1",
-    billNumber: "NKV-1028",
+    billNumber: "CM-1028",
     orderType: "dine-in",
     status: "completed",
     items: [pickItem("item_104", 5), pickItem("item_501", 3), pickItem("item_507", 2)],
@@ -374,7 +374,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_hist_2",
-    billNumber: "NKV-1029",
+    billNumber: "CM-1029",
     orderType: "parcel",
     status: "completed",
     items: [pickItem("item_305", 3), pickItem("item_601", 3), pickItem("item_706", 2)],
@@ -386,7 +386,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_hist_3",
-    billNumber: "NKV-1022",
+    billNumber: "CM-1022",
     orderType: "dine-in",
     status: "completed",
     items: [pickItem("item_104", 4), pickItem("item_102", 4), pickItem("item_502", 2), pickItem("item_506", 3)],
@@ -398,7 +398,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_hist_4",
-    billNumber: "NKV-1019",
+    billNumber: "CM-1019",
     orderType: "dine-in",
     status: "completed",
     items: [pickItem("item_305", 4), pickItem("item_306", 2), pickItem("item_703", 2)],
@@ -410,7 +410,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_hist_5",
-    billNumber: "NKV-1015",
+    billNumber: "CM-1015",
     orderType: "parcel",
     status: "completed",
     items: [pickItem("item_105", 4), pickItem("item_501", 2), pickItem("item_505", 1)],
@@ -422,7 +422,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_hist_6",
-    billNumber: "NKV-1011",
+    billNumber: "CM-1011",
     orderType: "dine-in",
     status: "completed",
     items: [pickItem("item_201", 14), pickItem("item_302", 4), pickItem("item_402", 3), pickItem("item_503", 2)],
@@ -434,7 +434,7 @@ export const INITIAL_ORDERS: Order[] = [
   }),
   buildOrder({
     id: "ord_hist_7",
-    billNumber: "NKV-1007",
+    billNumber: "CM-1007",
     orderType: "dine-in",
     status: "completed",
     items: [pickItem("item_104", 6), pickItem("item_507", 3), pickItem("item_601", 2)],
@@ -809,7 +809,7 @@ export const INITIAL_STOCK_MOVEMENTS: StockMovement[] = [
 export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
   {
     id: "notif_1",
-    title: "Order NKV-1042 Ready",
+    title: "Order CM-1042 Ready",
     message: "Table T-03 (மட்டன் கறி தோசை x2) is ready in Kitchen for pickup.",
     type: "success",
     timestamp: minsAgoIso(3),

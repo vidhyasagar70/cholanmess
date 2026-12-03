@@ -62,14 +62,14 @@ export default function CustomerHomePage() {
           <div className="lg:col-span-7 space-y-4 sm:space-y-5 relative z-10">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5B928]/20 border border-[#E5B928]/55 text-[#E5B928] text-[11px] sm:text-xs font-bold shadow-xs">
               <Flame className="w-3.5 h-3.5 shrink-0" />
-              <span>High-Class Non-Vegetarian Restaurant • Vadipatti, Madurai</span>
+              <span>High-Class Non-Vegetarian Restaurant • Kulasekarankottai, Vadipatti</span>
             </div>
 
             <div className="flex items-center gap-3.5 sm:gap-5">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/20 shadow-2xl bg-[#580707] shrink-0">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/20 shadow-2xl bg-white shrink-0">
                 <img
-                  src="/images/logo.jpg"
-                  alt="Nellai Kari Virundhu Emblem"
+                  src="/logo.webp"
+                  alt="Cholan Mess Emblem"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -84,7 +84,7 @@ export default function CustomerHomePage() {
             </div>
 
             <p className="text-sm sm:text-base text-[#F6EBD5]/90 leading-relaxed max-w-2xl">
-              Experience authentic Madurai banana leaf Kari Virundhu, fragrant
+              Experience authentic Cholan Mess banana leaf feast, fragrant
               Seeraga Samba Mutton &amp; Nattukozhi Biryani, smoky Charcoal Tandoori,
               flaky Madurai Bun Parotta, and signature Mutton Kari Dosai.
             </p>
@@ -170,7 +170,7 @@ export default function CustomerHomePage() {
                 className="inline-flex items-center gap-1.5 text-[#E5B928] font-semibold hover:underline"
               >
                 <InstagramIcon className="w-4 h-4" />
-                <span>@nellaikarivirundhu</span>
+                <span>@cholanmess</span>
               </a>
             </div>
           </div>
@@ -180,7 +180,7 @@ export default function CustomerHomePage() {
             <div className="col-span-2 relative rounded-2xl overflow-hidden border-2 border-[#E5B928]/70 shadow-2xl h-48 sm:h-60">
               <img
                 src="/images/banner.jpg"
-                alt="Nellai Kari Virundhu Non-Veg Banana Leaf Feast"
+                alt="Cholan Mess Non-Veg Banana Leaf Feast"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#3D0404]/90 via-[#3D0404]/30 to-transparent px-4 py-3">
@@ -188,7 +188,7 @@ export default function CustomerHomePage() {
                   Traditional Banana Leaf Feast
                 </span>
                 <p className="text-sm font-bold font-tamil text-white">
-                  நெல்லை கறிவிருந்து ஸ்பெஷல்
+                  சோழன் மெஸ் ஸ்பெஷல்
                 </p>
               </div>
             </div>
@@ -540,7 +540,7 @@ export default function CustomerHomePage() {
           <div className="md:col-span-5 h-56 md:h-auto">
             <img
               src="/images/outside-banner.jpg"
-              alt="Nellai Kari Virundhu Vadipatti Exterior"
+              alt="Cholan Mess Vadipatti Exterior"
               className="w-full h-full object-cover"
             />
           </div>
@@ -549,7 +549,7 @@ export default function CustomerHomePage() {
               Dine With Family &amp; Friends
             </span>
             <h3 className="text-2xl font-bold text-[#3D2118]">
-              Visit {settings.hotelName} in Vadipatti, Madurai
+              Visit {settings.hotelName} in Kulasekarankottai, Vadipatti
             </h3>
             <p className="text-sm text-[#8A7468] leading-relaxed">
               Spacious AC Family Room, Main Banana Leaf Dining Hall, and Quick

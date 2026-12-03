@@ -301,7 +301,7 @@ export default function InventoryPage() {
     ]);
 
     const summaryRows: Array<Array<string | number>> = [
-      ["Restaurant", "Nellai Kari Virundhu (நெல்லை கறிவிருந்து)"],
+      ["Restaurant", "Cholan Mess (சோழன் மெஸ்)"],
       ["Period Filter", periodLabel],
       ["Category Filter", catFilter === "all" ? "All Categories" : catFilter],
       ["Stock Status Filter", statusFilter.toUpperCase()],
@@ -330,7 +330,7 @@ export default function InventoryPage() {
     ];
 
     exportToExcel(
-      `nellai-kari-virundhu-inventory-${getPeriodFileSuffix(periodFilter)}.xlsx`,
+      `cholan-mess-inventory-${getPeriodFileSuffix(periodFilter)}.xlsx`,
       [
         {
           name: "Summary",

@@ -88,32 +88,32 @@ export default function LoginPage() {
           <div className="relative h-56 sm:h-64 w-full overflow-hidden">
             <img
               src="/images/outside-banner.jpg"
-              alt="Nellai Kari Virundhu Exterior"
+              alt="Cholan Mess Exterior"
               className="w-full h-full object-cover opacity-90"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#780B0B] via-[#780B0B]/40 to-transparent" />
             <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3D2118]/80 border border-[#E5B928]/60 text-[11px] font-semibold text-[#E5B928] backdrop-blur-sm">
               <MapPin className="w-3.5 h-3.5" />
-              Vadipatti, Madurai, Tamil Nadu
+              Kulasekarankottai, Vadipatti, Tamil Nadu 625218
             </div>
           </div>
 
           <div className="px-6 sm:px-8 pb-8 -mt-10 relative z-10 flex-1 flex flex-col justify-between space-y-6">
             <div>
               <div className="flex items-center gap-4">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/20 shadow-2xl bg-[#580707] shrink-0">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/20 shadow-2xl bg-white shrink-0">
                   <img
-                    src="/images/logo.jpg"
-                    alt="Nellai Kari Virundhu Emblem"
+                    src="/logo.webp"
+                    alt="Cholan Mess Emblem"
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <div>
                   <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                    Nellai Kari Virundhu
+                    Cholan Mess
                   </h1>
                   <p className="text-base sm:text-lg font-semibold text-[#E5B928] font-tamil mt-0.5">
-                    நெல்லை கறிவிருந்து • Vadipatti, Madurai
+                    சோழன் மெஸ் • Kulasekarankottai, Vadipatti
                   </p>
                 </div>
               </div>
@@ -128,15 +128,15 @@ export default function LoginPage() {
               <div className="h-32 w-full overflow-hidden">
                 <img
                   src="/images/banner.jpg"
-                  alt="Nellai Kari Virundhu Feast"
+                  alt="Cholan Mess Feast"
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="px-4 py-3 flex items-center justify-between text-xs">
                 <span className="font-tamil font-semibold text-[#E5B928]">
-                  வாழை இலை கறிவிருந்து &amp; மதுரை கறி தோசை
+                  வாழை இலை விருந்து &amp; மதுரை கறி தோசை
                 </span>
-                <span className="text-[#F6EBD5]/80">Nellai Kari Virundhu ERP</span>
+                <span className="text-[#F6EBD5]/80">Cholan Mess ERP</span>
               </div>
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function LoginPage() {
           <div className="mb-6">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#780B0B]/10 text-[#780B0B] text-xs font-bold">
               <Sparkles className="w-3.5 h-3.5" />
-              Nellai Kari Virundhu ERP
+              Cholan Mess ERP
             </span>
             <h2 className="text-2xl font-bold text-[#3D2118] mt-2">
               Sign in with Email &amp; Password
@@ -222,7 +222,7 @@ export default function LoginPage() {
               className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#780B0B] hover:bg-[#580707] text-white font-semibold text-sm shadow-md transition-colors cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
-              <span>Login to Nellai Kari Virundhu ERP</span>
+              <span>Login to Cholan Mess ERP</span>
             </button>
           </form>
 

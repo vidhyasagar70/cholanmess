@@ -193,7 +193,7 @@ export default function CustomerMenuPage() {
     }
 
     toast.success(
-      `Order ${res.order?.orderNumber} placed! Sent to Nellai Kari Virundhu kitchen.`
+      `Order ${res.order?.orderNumber} placed! Sent to Cholan Mess kitchen.`
     );
     setCheckoutOpen(false);
     setDeliveryAddress("");
@@ -248,7 +248,7 @@ export default function CustomerMenuPage() {
               Featured Category • பிரியாணி
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold font-tamil">
-              நெல்லை கறிவிருந்து — Complete Restaurant Menu
+              சோழன் மெஸ் — Complete Restaurant Menu
             </h1>
             <p className="text-xs sm:text-sm text-[#F6EBD5]/85 leading-relaxed">
               Live menu synced from {settings.hotelName}. Explore Seeraga Samba
@@ -285,7 +285,7 @@ export default function CustomerMenuPage() {
           <div className="md:col-span-5 h-48 md:h-auto">
             <img
               src="/images/biryani-feast.jpg"
-              alt="Nellai Kari Virundhu Biryani"
+              alt="Cholan Mess Biryani"
               className="w-full h-full object-cover"
             />
           </div>
@@ -649,7 +649,7 @@ export default function CustomerMenuPage() {
         open={loginPromptOpen}
         onClose={() => setLoginPromptOpen(false)}
         title="Sign In Required to Order"
-        subtitle="Nellai Kari Virundhu Customer Checkout"
+        subtitle="Cholan Mess Customer Checkout"
         maxWidth="sm"
       >
         <div className="space-y-4 text-center">

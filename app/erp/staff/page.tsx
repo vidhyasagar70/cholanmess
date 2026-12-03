@@ -93,7 +93,7 @@ export default function StaffManagementPage() {
     setSelectedModules(["pos", "orders"]);
     reset({
       name: "",
-      employeeId: `NKV-${String(staff.length + 1).padStart(3, "0")}`,
+      employeeId: `CM-${String(staff.length + 1).padStart(3, "0")}`,
       mobile: "9842100099",
       email: "",
       password: "password123",

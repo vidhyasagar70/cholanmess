@@ -35,7 +35,7 @@ export default function CustomerOrdersPage() {
         <div className="rounded-3xl bg-gradient-to-r from-[#580707] via-[#780B0B] to-[#580707] text-white p-5 sm:p-6 shadow-md border border-[#E5B928]/40 flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#E5B928]">
-              Nellai Kari Virundhu • Order Tracker
+              Cholan Mess • Order Tracker
             </span>
             <h1 className="text-2xl font-extrabold mt-0.5">My Orders</h1>
             <p className="text-xs text-[#F6EBD5]/85 mt-0.5">

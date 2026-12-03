@@ -141,25 +141,25 @@ export function AppShell({
 
   const handleLogout = () => {
     logout();
-    toast.info("Logged out of Nellai Kari Virundhu ERP");
+    toast.info("Logged out of Cholan Mess ERP");
     router.replace("/erp/login");
   };
 
   if (!hasHydrated) {
     return (
       <div className="min-h-screen bg-[#F6EBD5] flex flex-col items-center justify-center p-6">
-        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-2 border-[#E5B928] shadow-xl mb-4 bg-[#580707]">
+        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-2 border-[#E5B928] shadow-xl mb-4 bg-white">
           <img
-            src="/images/logo.jpg"
-            alt="Nellai Kari Virundhu"
+            src="/logo.webp"
+            alt="Cholan Mess"
             className="w-full h-full object-cover"
           />
         </div>
         <p className="text-lg font-bold text-[#780B0B] font-tamil">
-          நெல்லை கறிவிருந்து
+          சோழன் மெஸ்
         </p>
         <p className="text-xs text-[#8A7468] mt-1">
-          Loading Nellai Kari Virundhu ERP...
+          Loading Cholan Mess ERP...
         </p>
       </div>
     );
@@ -179,7 +179,7 @@ export function AppShell({
     pathname.startsWith(m.href)
   );
   const headerTitle =
-    pageTitle || currentModuleMeta?.label || "Nellai Kari Virundhu ERP";
+    pageTitle || currentModuleMeta?.label || "Cholan Mess ERP";
   const headerSubtitle =
     pageSubtitle ||
     (settings.language !== "en" && currentModuleMeta?.labelTamil
@@ -222,10 +222,10 @@ export function AppShell({
             href={getDefaultRouteForUser(user)}
             className="flex items-center gap-3 min-w-0"
           >
-            <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-[#E5B928] shadow-md shrink-0 bg-[#580707]">
+            <div className="w-12 h-12 rounded-xl overflow-hidden border-2 border-[#E5B928] shadow-md shrink-0 bg-white">
               <img
-                src="/images/logo.jpg"
-                alt="Nellai Kari Virundhu"
+                src="/logo.webp"
+                alt="Cholan Mess"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -392,14 +392,14 @@ export function AppShell({
               <Link
                 href={getDefaultRouteForUser(user)}
                 className={cn(
-                  "w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border-2 border-[#E5B928] shadow-xs bg-[#580707] shrink-0",
+                  "w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden border-2 border-[#E5B928] shadow-xs bg-white shrink-0",
                   !isPosRoute && "lg:hidden"
                 )}
                 title={settings.hotelName}
               >
                 <img
-                  src="/images/logo.jpg"
-                  alt="Nellai Kari Virundhu"
+                  src="/logo.webp"
+                  alt="Cholan Mess"
                   className="w-full h-full object-cover"
                 />
               </Link>
@@ -580,7 +580,7 @@ export function AppShell({
         onClose={() => setResetConfirmOpen(false)}
         onConfirm={() => {
           resetDemoData();
-          toast.success("Demo data restored to initial Nellai Kari Virundhu state!");
+          toast.success("Demo data restored to initial Cholan Mess state!");
         }}
         title="Reset Demo Data?"
         message="This will restore all 12 Tamil menu categories (item codes 101–1222), tables, sample orders, staff accounts, customer demo account, inventory, and expenses."

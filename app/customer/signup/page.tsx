@@ -56,7 +56,7 @@ export default function CustomerSignUpPage() {
       toast.error(res.error || "Registration failed");
       return;
     }
-    toast.success("Account created! Welcome to Nellai Kari Virundhu.");
+    toast.success("Account created! Welcome to Cholan Mess.");
     router.push("/customer/menu");
   };
 
@@ -65,10 +65,10 @@ export default function CustomerSignUpPage() {
       <div className="max-w-md mx-auto my-10 px-4">
         <div className="rounded-3xl bg-[#FFF9EF] border border-[#E5D5BA] shadow-xl p-6 sm:p-8 space-y-5">
           <div className="text-center space-y-2">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/15 mx-auto shadow-lg bg-[#580707]">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-[#E5B928] ring-4 ring-[#E5B928]/15 mx-auto shadow-lg bg-white">
               <img
-                src="/images/logo.jpg"
-                alt="Nellai Kari Virundhu"
+                src="/logo.webp"
+                alt="Cholan Mess"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -76,7 +76,7 @@ export default function CustomerSignUpPage() {
               Create Customer Account
             </h1>
             <p className="text-xs text-[#8A7468] font-tamil">
-              நெல்லை கறிவிருந்து • Register to unlock our complete menu
+              சோழன் மெஸ் • Register to unlock our complete menu
             </p>
           </div>
 

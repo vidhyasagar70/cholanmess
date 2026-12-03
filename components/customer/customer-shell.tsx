@@ -23,7 +23,8 @@ import { useErpStore } from "@/lib/storage/use-erp-store";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-export const GOOGLE_MAPS_URL = "https://maps.app.goo.gl/rT24jcWu42sQ3Bi16";
+export const GOOGLE_MAPS_URL =
+  "https://www.google.com/maps/search/?api=1&query=Cholan+mess+%26+party+hall%2C+Church+hospital%2C+Kulasekarankottai%2C+Vadipatti%2C+Tamil+Nadu+625218";
 export const INSTAGRAM_URL = "https://www.instagram.com/nellaikarivirundhu/reels/";
 
 export function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -71,7 +72,7 @@ export function CustomerShell({
 
   const handleSignOut = () => {
     logoutCustomer();
-    toast.info("Signed out of Nellai Kari Virundhu.");
+    toast.info("Signed out of Cholan Mess.");
     router.push("/");
   };
 
@@ -119,10 +120,10 @@ export function CustomerShell({
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand */}
           <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden border-2 border-[#E5B928] ring-2 ring-[#E5B928]/25 shadow-md shrink-0 bg-[#580707]">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden border-2 border-[#E5B928] ring-2 ring-[#E5B928]/25 shadow-md shrink-0 bg-white">
               <img
-                src="/images/logo.jpg"
-                alt="Nellai Kari Virundhu"
+                src="/logo.webp"
+                alt="Cholan Mess"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -218,7 +219,7 @@ export function CustomerShell({
       <main className="flex-1">
         {requireAuth && !hasHydrated ? (
           <div className="py-24 text-center text-sm text-[#8A7468]">
-            Loading Nellai Kari Virundhu...
+            Loading Cholan Mess...
           </div>
         ) : requireAuth && !isCustomerAuthenticated ? (
           <div className="max-w-md mx-auto my-12 px-4">
@@ -230,7 +231,7 @@ export function CustomerShell({
                 Sign In to Continue
               </h2>
               <p className="text-xs text-[#8A7468] leading-relaxed">
-                Sign in or create a free customer account at Nellai Kari Virundhu
+                Sign in or create a free customer account at Cholan Mess
                 to track live kitchen orders, manage your profile, and reorder
                 favorites.
               </p>
@@ -259,10 +260,10 @@ export function CustomerShell({
       <footer className="bg-gradient-to-b from-[#3D2118] to-[#2B1610] text-[#F6EBD5] border-t-2 border-[#E5B928]/50 mt-10 pb-24 md:pb-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
           <div className="flex items-start gap-3.5">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-[#E5B928] shadow-lg bg-[#580707] shrink-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-[#E5B928] shadow-lg bg-white shrink-0">
               <img
-                src="/images/logo.jpg"
-                alt="Nellai Kari Virundhu"
+                src="/logo.webp"
+                alt="Cholan Mess"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -278,7 +279,7 @@ export function CustomerShell({
                 {settings.brandNameTamil} — High-Class Non-Vegetarian Restaurant
               </p>
               <p className="text-[#F6EBD5]/75 leading-relaxed">
-                Authentic Madurai Karivirundhu meals, Seeraga Samba Biryani, Mutton
+                Authentic Cholan Mess non-veg meals, Seeraga Samba Biryani, Mutton
                 delicacies, Bun Parotta &amp; Charcoal Tandoori.
               </p>
             </div>
@@ -346,7 +347,7 @@ export function CustomerShell({
               </Link>
             </div>
             <p className="text-[11px] text-[#F6EBD5]/60 pt-2">
-              © {settings.hotelName} • Vadipatti, Madurai
+              © {settings.hotelName} • Kulasekarankottai, Vadipatti
             </p>
           </div>
         </div>

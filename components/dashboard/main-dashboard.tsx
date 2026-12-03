@@ -169,7 +169,7 @@ export function MainDashboard() {
         <div className="lg:col-span-5 relative min-h-[140px]">
           <img
             src="/images/banner.jpg"
-            alt="Nellai Karivirundhu Feast"
+            alt="Cholan Mess Feast"
             className="w-full h-full object-cover absolute inset-0"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#580707]/90 via-[#780B0B]/75 to-transparent flex flex-col justify-center p-5 text-white">

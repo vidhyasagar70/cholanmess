@@ -736,7 +736,7 @@ function PosInner() {
     : undefined;
   const billNumberLabel = existingOrderObj
     ? existingOrderObj.billNumber
-    : `#NKV-${nextBillSeq}`;
+    : `#CM-${nextBillSeq}`;
 
   return (
     <div className="flex flex-col lg:flex-row gap-3 lg:gap-3.5 lg:h-[calc(100vh-92px)] pb-24 lg:pb-0">

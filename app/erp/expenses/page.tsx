@@ -228,7 +228,7 @@ export default function ExpensesPage() {
       ]);
 
     const summaryRows: Array<Array<string | number>> = [
-      ["Restaurant", "Nellai Kari Virundhu (நெல்லை கறிவிருந்து)"],
+      ["Restaurant", "Cholan Mess (சோழன் மெஸ்)"],
       ["Period Filter", periodLabel],
       ["Category Filter", catFilter === "all" ? "All Categories" : catFilter],
       ["Mode Filter", modeFilter.toUpperCase()],
@@ -263,7 +263,7 @@ export default function ExpensesPage() {
       );
 
     exportToExcel(
-      `nellai-kari-virundhu-expenses-${getPeriodFileSuffix(periodFilter)}.xlsx`,
+      `cholan-mess-expenses-${getPeriodFileSuffix(periodFilter)}.xlsx`,
       [
         {
           name: "Summary",

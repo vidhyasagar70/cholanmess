@@ -577,7 +577,7 @@ export default function OnlineOrdersPanelPage() {
         name: "Summary",
         headers: ["Metric / Channel", "Value / Orders", "Amount (INR)", "Share %"],
         rows: [
-          ["Restaurant", "Nellai Kari Virundhu (நெல்லை கறிவிருந்து)", "", ""],
+          ["Restaurant", "Cholan Mess (சோழன் மெஸ்)", "", ""],
           ["Period Filter", periodLabel, "", ""],
           ["Channel Filter", channelFilter.toUpperCase(), "", ""],
           ["", "", "", ""],
@@ -647,7 +647,7 @@ export default function OnlineOrdersPanelPage() {
     ];
 
     exportToExcel(
-      `nellai-kari-virundhu-online-${mode}-${getPeriodFileSuffix(periodFilter)}.xlsx`,
+      `cholan-mess-online-${mode}-${getPeriodFileSuffix(periodFilter)}.xlsx`,
       sheets
     );
     toast.success("Exported Online Orders Excel (.xlsx) workbook!");
@@ -659,7 +659,7 @@ export default function OnlineOrdersPanelPage() {
       return;
     }
     const catMap = new Map(categories.map((c) => [c.id, c.nameTamil]));
-    exportToExcel("nellai-kari-virundhu-online-menu-stock.xlsx", [
+    exportToExcel("cholan-mess-online-menu-stock.xlsx", [
       {
         name: "Menu Stock Status",
         headers: [
